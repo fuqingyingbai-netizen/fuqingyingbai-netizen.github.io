@@ -17,12 +17,19 @@ sitemap: false
   <link rel="icon" href="{{ '/assets/img/plan-window.svg' | relative_url }}" type="image/svg+xml">
   <link rel="manifest" href="{{ '/career-window.webmanifest' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/career-window.css' | relative_url }}?v=4">
+  <link rel="stylesheet" href="{{ '/assets/css/literature.css' | relative_url }}?v=1">
   <script defer src="{{ '/assets/js/career.js' | relative_url }}?v=20261127"></script>
   <script defer src="{{ '/assets/js/career-window.js' | relative_url }}?v=4"></script>
+  <script defer src="{{ '/assets/js/literature.js' | relative_url }}?v=1"></script>
 </head>
 <body>
-<main class="plan-window" data-career-planner data-plan-window data-plan-id="{{ plan.id }}" data-plan-title="{{ plan.title | escape }}" data-plan-start="{{ plan.start }}" data-plan-end="{{ plan.end }}">
+<div class="plan-window" data-window-shell>
   <header class="window-header"><div class="window-brand"><img src="{{ '/assets/img/plan-window.svg' | relative_url }}" width="34" height="34" alt=""><h1>本周计划</h1></div><a href="{{ '/career/' | relative_url }}" target="_blank" rel="noopener">完整规划 <span aria-hidden="true">↗</span></a></header>
+  <nav class="window-views" aria-label="桌面工具" data-window-views hidden>
+    <a href="#weekly-plan" aria-current="page">每周计划</a>
+    <a href="#literature">文献阅读</a>
+  </nav>
+<main id="weekly-plan" data-career-planner data-plan-window data-plan-id="{{ plan.id }}" data-plan-title="{{ plan.title | escape }}" data-plan-start="{{ plan.start }}" data-plan-end="{{ plan.end }}">
   <p class="window-plan-title">{{ plan.title }}</p>
   <p class="window-time-budget">{{ plan.time_budget_short | escape }}</p>
   <div class="window-week-nav" data-window-nav hidden>
@@ -84,5 +91,7 @@ sitemap: false
     <p class="career-save-status" role="status" aria-live="polite" data-save-status></p>
   </footer>
 </main>
+{% include literature-window.html %}
+</div>
 </body>
 </html>
