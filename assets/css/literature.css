@@ -16,9 +16,10 @@
 }
 .window-views a[aria-current] { background: var(--surface); box-shadow: var(--shadow); font-weight: 650; }
 
-#literature { padding-top: 17px; font-size: 1rem; line-height: 1.55; }
-#literature button { min-height: 38px; font-size: .875rem; }
-#literature button:hover { border-color: var(--accent); }
+#literature { padding-top: 17px; }
+#literature, .literature-editor { font-size: 1rem; line-height: 1.55; }
+:where(#literature, .literature-editor) button { min-height: 38px; font-size: .875rem; }
+:where(#literature, .literature-editor) button:hover { border-color: var(--accent); }
 .literature-header, .literature-editor-heading {
   display: flex;
   flex-wrap: wrap;
@@ -28,10 +29,19 @@
 }
 .literature-header { margin-bottom: 12px; }
 .literature-header h2 { margin: 0; font-size: 1.25rem; font-weight: 650; }
-.literature-editor-heading h3 { margin: 0; font-size: 1.05rem; font-weight: 650; }
-#literature .literature-primary { color: var(--surface); background: var(--accent); border-color: var(--accent); font-weight: 650; }
-.literature-workspace { display: grid; gap: 12px; }
-.literature-shelf, .literature-detail {
+:where(#literature, .literature-editor) .literature-primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 5px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+  color: var(--surface);
+  background: var(--accent);
+  font-size: .875rem;
+  font-weight: 650;
+}
+.literature-shelf {
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--line);
@@ -39,15 +49,12 @@
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-.literature-detail { display: none; }
-[data-literature-editing] .literature-detail { display: block; }
-[data-literature-editing] .literature-shelf { display: none; }
-.literature-filters, .literature-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.literature-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .literature-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr)); margin-bottom: 8px; }
 #literature .literature-filters button { min-width: 0; padding-inline: 3px; white-space: nowrap; }
 .literature-filters button[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); font-weight: 650; }
 .literature-filters button span { font-size: .75rem; font-variant-numeric: tabular-nums; }
-#literature input:not([type="file"]), #literature textarea, #literature select {
+:where(#literature, .literature-editor) :is(input:not([type="file"]), textarea, select) {
   display: block;
   width: 100%;
   min-width: 0;
@@ -61,20 +68,18 @@
   font: inherit;
   font-size: 1rem;
 }
-#literature textarea { min-height: 76px; }
 .literature-list { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
 .literature-list:empty { display: none; }
-#literature .literature-list button {
+#literature .literature-list a {
   display: grid;
   gap: 3px;
-  justify-items: start;
-  width: 100%;
   padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
   color: var(--text);
-  text-align: left;
   overflow-wrap: anywhere;
 }
-.literature-list button[aria-current] { background: var(--tint); border-color: var(--accent); }
+#literature .literature-list a:hover { background: var(--tint); border-color: var(--accent); text-decoration: none; }
 .literature-list strong { font-size: .95rem; font-weight: 650; }
 .literature-list span { color: var(--accent); font-size: .8125rem; }
 .literature-empty {
@@ -83,27 +88,46 @@
   background: var(--bg);
   border-radius: 8px;
 }
-.literature-detail-empty { margin-top: 0; }
 .literature-backup { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .literature-backup p { margin: 0 0 8px; font-size: .8125rem; }
-.literature-editor form { display: grid; gap: 11px; margin-top: 12px; }
-.literature-editor label { display: grid; gap: 4px; font-size: .875rem; }
+.literature-editor { max-width: 1080px; margin: 0 auto; padding: 0 clamp(12px, 4vw, 32px) 24px; }
+.literature-editor-heading {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.literature-editor-heading a { font-size: .875rem; }
+.literature-editor-heading h1 { margin-top: 3px; font-size: clamp(1.25rem, 3vw, 1.7rem); }
+.literature-editor-heading .literature-message { flex-basis: 100%; margin: 0; }
+.literature-editor-heading .literature-message:empty { display: none; }
+.literature-editor form { display: grid; gap: 16px; margin-top: 16px; }
+.literature-editor label { display: grid; gap: 6px; font-size: .9375rem; }
+.literature-editor label, .literature-editor :is(input, select, textarea) { scroll-margin-top: 8rem; }
 .literature-small { display: inline; color: var(--accent); font-size: .75rem; }
 .literature-editor .literature-title-field { display: block; }
-.literature-title-field input { margin-top: 4px !important; }
-.literature-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 8px; }
+.literature-editor .literature-title-field input[name="title"] { margin-top: 6px; }
+.literature-metadata { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.literature-metadata > summary { font-size: .875rem; }
+.literature-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 10px; padding: 0 12px 12px; }
+.literature-source-field, .literature-source { grid-column: 1 / -1; }
 .literature-source { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0; font-size: .875rem; }
 .literature-source a { text-decoration: underline; text-underline-offset: 3px; }
-.literature-notes { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 8px 0 0; border: 0; border-top: 1px solid var(--line); }
-.literature-notes legend { padding: 0 7px 0 0; font-weight: 650; }
+.literature-notes { display: grid; gap: 18px; min-width: 0; }
+.literature-notes label { font-size: 1rem; font-weight: 650; }
+.literature-editor .literature-notes textarea {
+  min-height: clamp(14rem, 36vh, 24rem);
+  padding: 12px;
+  background: var(--surface);
+  font-weight: 400;
+  line-height: 1.75;
+}
 .literature-editor-actions { align-items: center; }
-#literature .literature-delete { margin-inline-start: auto; }
+.literature-editor .literature-delete { margin-inline-start: auto; }
 .literature-message { margin: 7px 0 0; color: var(--accent); font-size: .875rem; overflow-wrap: anywhere; }
 .literature-message:empty { margin: 0; }
-@media (min-width: 760px) {
-  [data-window-shell][data-literature-active] { max-width: min(1000px, calc(100% - 32px)); }
-  [data-literature-active] .window-views { width: min(100%, 320px); }
-  .literature-workspace { grid-template-columns: minmax(230px, .75fr) minmax(0, 1.5fr); align-items: start; }
-  .literature-detail, [data-literature-editing] .literature-shelf { display: block; }
-  .literature-list { max-height: 55vh; overflow-y: auto; padding: 4px; margin-inline: -4px; }
+@media (max-height: 400px) {
+  .literature-editor-heading { position: static; }
 }

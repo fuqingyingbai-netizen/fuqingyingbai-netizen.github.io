@@ -1,66 +1,27 @@
 <main id="literature" aria-labelledby="literature-heading" hidden>
   <div class="literature-header">
     <h2 id="literature-heading">我的文献库</h2>
-    <button type="button" class="literature-primary" data-literature-add>＋ 记一篇</button>
+    <a href="{{ '/career/window/literature/' | relative_url }}" target="_blank" rel="noopener" class="literature-primary" data-literature-add>＋ 记一篇</a>
   </div>
-  <div class="literature-workspace">
-    <section class="literature-shelf" aria-label="文献列表">
-      <div class="literature-filters" role="group" aria-label="按阅读状态筛选">
-        <button type="button" data-literature-filter="all" aria-pressed="true">全部 <span>0</span></button>
-        <button type="button" data-literature-filter="queued" aria-pressed="false">待读 <span>0</span></button>
-        <button type="button" data-literature-filter="reading" aria-pressed="false">在读 <span>0</span></button>
-        <button type="button" data-literature-filter="finished" aria-pressed="false">已读 <span>0</span></button>
+  <section class="literature-shelf" aria-label="文献列表">
+    <div class="literature-filters" role="group" aria-label="按阅读状态筛选">
+      <button type="button" data-literature-filter="all" aria-pressed="true">全部 <span>0</span></button>
+      <button type="button" data-literature-filter="queued" aria-pressed="false">待读 <span>0</span></button>
+      <button type="button" data-literature-filter="reading" aria-pressed="false">在读 <span>0</span></button>
+      <button type="button" data-literature-filter="finished" aria-pressed="false">已读 <span>0</span></button>
+    </div>
+    <label class="sr-only" for="literature-search">搜索文献</label>
+    <input id="literature-search" type="search" placeholder="搜索标题、标签或笔记" autocomplete="off">
+    <p class="literature-empty" data-literature-empty hidden></p>
+    <ul class="literature-list" aria-label="按最近更新排序的文献" data-literature-list></ul>
+    <div class="literature-backup">
+      <p>笔记保存在当前浏览器。换设备前可以下载备份。</p>
+      <div class="literature-actions">
+        <button type="button" data-literature-backup>下载备份</button>
+        <button type="button" data-literature-import>导入备份</button>
       </div>
-      <label class="sr-only" for="literature-search">搜索文献</label>
-      <input id="literature-search" type="search" placeholder="搜索标题、标签或笔记" autocomplete="off">
-      <p class="literature-empty" data-literature-empty hidden></p>
-      <ul class="literature-list" aria-label="按最近更新排序的文献" data-literature-list></ul>
-      <div class="literature-backup">
-        <p>笔记保存在当前浏览器。换设备前可以下载备份。</p>
-        <div class="literature-actions">
-          <button type="button" data-literature-backup>下载备份</button>
-          <button type="button" data-literature-import>导入备份</button>
-        </div>
-        <input type="file" accept=".json,application/json" aria-label="选择文献备份" data-literature-file hidden>
-      </div>
-      <p class="literature-message" role="status" data-literature-list-message></p>
-    </section>
-
-    <section class="literature-detail" aria-label="阅读笔记">
-      <p class="literature-empty literature-detail-empty" data-literature-prompt>选择一篇文献查看笔记，或记一篇新文献。</p>
-      <div class="literature-editor" data-literature-editor hidden>
-        <div class="literature-editor-heading">
-          <h3 data-literature-editor-title>记录文献</h3>
-          <button type="button" data-literature-close>返回列表</button>
-        </div>
-        <form data-literature-form>
-          <label class="literature-title-field">文献标题 <span class="literature-small">必填</span>
-            <input name="title" required maxlength="500" autocomplete="off">
-          </label>
-          <div class="literature-fields">
-            <label>作者与年份<input name="citation" maxlength="300" placeholder="例如 Wang 等，2025" autocomplete="off"></label>
-            <label>标签<input name="tags" maxlength="300" placeholder="用逗号分隔" autocomplete="off"></label>
-          </div>
-          <label>DOI 或原文链接<input name="source" maxlength="2048" placeholder="10.… 或 https://…" autocomplete="off" spellcheck="false"></label>
-          <div class="literature-fields">
-            <label>阅读状态<select name="status"><option value="queued">待读</option><option value="reading">在读</option><option value="finished">已读</option></select></label>
-            <label>上次读到<input name="position" maxlength="200" placeholder="例如 第 7 页 · 图 3" autocomplete="off"></label>
-          </div>
-          <p class="literature-source" data-literature-source hidden><a href="#literature" target="_blank" rel="noopener noreferrer" hidden>打开原文</a><span data-literature-finished></span></p>
-          <fieldset class="literature-notes">
-            <legend>阅读笔记</legend>
-            <label>内容总结<textarea name="summary" rows="3" maxlength="12000" placeholder="研究问题、方法和主要发现是什么？"></textarea></label>
-            <label>我的思考<textarea name="thoughts" rows="3" maxlength="12000" placeholder="有哪些局限？和自己的课题有什么关系？"></textarea></label>
-            <label>下一步<textarea name="next" rows="2" maxlength="4000" placeholder="准备补读、复现或在组会上讨论什么？"></textarea></label>
-          </fieldset>
-          <div class="literature-actions literature-editor-actions">
-            <button type="submit" class="literature-primary">保存笔记</button>
-            <button type="button" data-literature-markdown hidden>导出 Markdown</button>
-            <button type="button" class="literature-delete" data-literature-delete hidden>删除</button>
-          </div>
-          <p class="literature-message" role="status" data-literature-editor-message></p>
-        </form>
-      </div>
-    </section>
-  </div>
+      <input type="file" accept=".json,application/json" aria-label="选择文献备份" data-literature-file hidden>
+    </div>
+    <p class="literature-message" role="status" data-literature-list-message></p>
+  </section>
 </main>

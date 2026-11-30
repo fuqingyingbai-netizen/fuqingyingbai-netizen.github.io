@@ -1,0 +1,59 @@
+---
+layout: null
+title: 文献笔记
+permalink: /career/window/literature/
+sitemap: false
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#245d65">
+  <title>文献笔记 · {{ site.title | escape }}</title>
+  <link rel="icon" href="{{ '/assets/img/plan-window.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ '/assets/css/career-window.css' | relative_url }}?v=4">
+  <link rel="stylesheet" href="{{ '/assets/css/literature.css' | relative_url }}?v=2">
+  <script defer src="{{ '/assets/js/career.js' | relative_url }}?v=20261130"></script>
+  <script defer src="{{ '/assets/js/career-window.js' | relative_url }}?v=5"></script>
+  <script defer src="{{ '/assets/js/literature.js' | relative_url }}?v=2"></script>
+</head>
+<body>
+  <main class="literature-editor" data-literature-editor-page>
+    <header class="literature-editor-heading">
+      <div>
+        <a href="{{ '/career/window/' | relative_url }}#literature" data-literature-close>返回文献库</a>
+        <h1 data-literature-editor-title>文献笔记</h1>
+      </div>
+      <button type="submit" form="literature-note-form" class="literature-primary" data-literature-save hidden>保存笔记</button>
+      <p class="literature-message" role="status" data-literature-editor-message></p>
+    </header>
+    <noscript><p>请开启 JavaScript 以读取和编辑本地文献笔记。</p></noscript>
+    <form id="literature-note-form" data-literature-form hidden>
+      <label class="literature-title-field">文献标题 <span class="literature-small">必填</span>
+        <input name="title" required maxlength="500" autocomplete="off">
+      </label>
+      <details class="literature-metadata">
+        <summary>文献信息与阅读进度</summary>
+        <div class="literature-fields">
+          <label>作者与年份<input name="citation" maxlength="300" placeholder="例如 Wang 等，2025" autocomplete="off"></label>
+          <label>标签<input name="tags" maxlength="300" placeholder="用逗号分隔" autocomplete="off"></label>
+          <label class="literature-source-field">DOI 或原文链接<input name="source" maxlength="2048" placeholder="10.… 或 https://…" autocomplete="off" spellcheck="false"></label>
+          <label>阅读状态<select name="status"><option value="queued">待读</option><option value="reading">在读</option><option value="finished">已读</option></select></label>
+          <label>上次读到<input name="position" maxlength="200" placeholder="例如 第 7 页 · 图 3" autocomplete="off"></label>
+          <p class="literature-source" data-literature-source hidden><a href="#literature-note-form" target="_blank" rel="noopener noreferrer" hidden>打开原文</a><span data-literature-finished></span></p>
+        </div>
+      </details>
+      <div class="literature-notes">
+        <label>内容总结<textarea name="summary" rows="10" maxlength="12000" placeholder="研究问题、方法和主要发现是什么？"></textarea></label>
+        <label>我的思考<textarea name="thoughts" rows="10" maxlength="12000" placeholder="有哪些局限？和自己的课题有什么关系？"></textarea></label>
+      </div>
+      <div class="literature-actions literature-editor-actions">
+        <button type="button" data-literature-markdown hidden>导出 Markdown</button>
+        <button type="button" class="literature-delete" data-literature-delete hidden>删除文献</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

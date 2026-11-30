@@ -38,9 +38,9 @@
     module.exports = { parseStored, mergeEdit, shanghaiDate, scheduleForDate };
   }
   if (typeof document === 'undefined') return;
+  window.careerCalendar = { shanghaiDate, scheduleForDate };
   const root = document.querySelector('[data-career-planner]');
   if (!root) return;
-  window.careerCalendar = { shanghaiDate, scheduleForDate };
 
   const key = `career-planner:${root.dataset.planId}:v1`;
   const tasks = Array.from(root.querySelectorAll('[data-task]'));

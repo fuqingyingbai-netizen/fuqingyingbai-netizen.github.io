@@ -1,9 +1,8 @@
 (() => {
   'use strict';
   const root = document.querySelector('[data-plan-window]');
-  if (!root || !window.careerCalendar) return;
-  const { shanghaiDate, scheduleForDate } = window.careerCalendar;
-  const appearanceSelect = root.querySelector('[data-window-appearance]');
+  if (!root && !document.querySelector('[data-literature-editor-page]')) return;
+  const appearanceSelect = root?.querySelector('[data-window-appearance]');
   const appearanceKey = 'career-window:appearance:v1';
   function applyAppearance(value) {
     const appearance = ['light','dark'].includes(value) ? value : 'system';
@@ -15,6 +14,11 @@
     applyAppearance(appearanceSelect.value);
     try { localStorage.setItem(appearanceKey,appearanceSelect.value); } catch { /* Appearance still works for this window. */ }
   });
+  window.addEventListener('storage', event => {
+    if (event.key === appearanceKey) applyAppearance(event.newValue);
+  });
+  if (!root || !window.careerCalendar) return;
+  const { shanghaiDate, scheduleForDate } = window.careerCalendar;
   const more = root.querySelector('.window-more');
   more?.addEventListener('keydown', event => {
     if (event.key === 'Escape' && more.open) { event.preventDefault(); more.open = false; more.querySelector('summary').focus(); }
