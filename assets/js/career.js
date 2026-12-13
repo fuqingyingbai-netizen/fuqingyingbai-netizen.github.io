@@ -147,6 +147,7 @@
       week.classList.toggle('is-complete', done === items.length);
     });
     applyFilter();
+    if (root.hasAttribute('data-plan-window')) root.dispatchEvent(new Event('plan-progress'));
   }
 
   function persist(event, replacement) {
@@ -236,6 +237,9 @@
     reviews.forEach(review => { review.value = data.reviews[review.dataset.review] || ''; });
     persist(undefined, data);
     renderProgress();
+  }
+  if (root.hasAttribute('data-plan-window')) {
+    window.careerPlanner = { key, validateBackup, parseStored, state };
   }
   root.querySelector('[data-import]').addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', async () => {

@@ -1,0 +1,58 @@
+<main id="today" hidden aria-label="每日任务">
+  <section class="desk-day">
+    <div>
+      <div class="desk-date">
+        <label><span data-day-label></span><input type="date" data-day aria-label="选择任务日期" min="1900-01-01" max="2100-12-31"></label>
+        <button type="button" data-go-today hidden>回到今天</button>
+      </div>
+      <h2 data-day-title>今日任务</h2>
+    </div>
+    <strong class="desk-ring" data-day-count aria-live="polite"></strong>
+  </section>
+  <form class="desk-add" data-add-task>
+    <input name="task" required maxlength="240" autocomplete="off" placeholder="添加一件要做的事" aria-label="任务内容">
+    <button type="submit" class="desk-primary">添加</button>
+  </form>
+  <p role="status" class="desk-message" data-task-message></p>
+  <ul class="desk-tasks" data-day-list></ul>
+  <details class="desk-card desk-picker" data-week-picker>
+    <summary>从周计划挑选 <span data-pick-count></span></summary>
+    <div data-week-choices></div>
+  </details>
+  <section class="desk-card desk-reading" data-resume hidden>
+    <div class="desk-row"><h2>继续阅读</h2><a href="#literature">文献库</a></div>
+    <a href="{{ '/career/window/literature/' | relative_url }}" data-resume-link target="_blank" rel="noopener"><strong></strong><span></span></a>
+  </section>
+  <section class="desk-card desk-summary">
+    <div class="desk-row"><h2>一周回顾</h2><span data-week-range></span></div>
+    <div class="desk-stats">
+      <a href="#weekly-plan" data-visit-week><strong data-done-count></strong>周任务</a>
+      <a href="#literature"><strong data-read-count></strong>读完文献</a>
+      <a href="#journal"><strong data-log-count></strong>科研日志</a>
+    </div>
+    <details><summary>查看本周记录</summary><div data-week-summary></div>
+      <button type="button" data-week-download>导出本周 Markdown</button>
+    </details>
+  </section>
+  <details class="desk-card desk-backup">
+    <summary>本地数据与备份</summary>
+    <p>当前浏览器中的周计划、每日任务、文献和科研日志可一起迁移。请先保存草稿。</p>
+    <div class="literature-actions">
+      <button type="button" data-desk-download>下载全部备份</button>
+      <button type="button" data-desk-import>合并备份</button>
+    </div>
+    <input type="file" accept=".json,application/json" data-desk-file hidden aria-label="选择手帐备份">
+    <p class="desk-message" role="status" data-backup-message></p>
+  </details>
+</main>
+<main id="journal" aria-labelledby="journal-heading" hidden>
+  <div class="literature-header">
+    <h2 id="journal-heading">科研日志</h2>
+    <a class="desk-primary" data-add-log href="{{ '/career/window/journal/' | relative_url }}" target="_blank" rel="noopener">＋ 写日志</a>
+  </div>
+  <div data-drafts="log" hidden></div>
+  <input type="search" data-log-search placeholder="搜索实验、问题或关联文献" aria-label="搜索科研日志">
+  <p class="desk-message" data-log-message role="status"></p>
+  <ul class="desk-logs" data-logs></ul>
+  <p class="desk-footnote">日志保存在当前浏览器，可在「今日」下载全部备份。</p>
+</main>

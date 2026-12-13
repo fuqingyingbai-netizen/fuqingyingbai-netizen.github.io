@@ -158,6 +158,42 @@ async function downloaded(download) {
     assert.deepEqual(errors, []);
     await planner.close();
 
+    const desk = await context({ viewport: { width: 390, height: 760 } });
+    const windowPage = await desk.newPage();
+    await windowPage.goto(base + '/career/window/');
+    await windowPage.locator('[data-add-task] input').fill('临时测试记录');
+    await windowPage.locator('[data-add-task] button').click();
+    await windowPage.locator('[data-day-list] input').check();
+    await windowPage.waitForFunction(() => document.querySelector('[data-day-count]').textContent === '1 / 1');
+    const legacy = {
+      id: 'legacy', title: '文献兼容性测试', citation: '', tags: '', source: '', position: '',
+      summary: '已有总结', thoughts: '', next: '历史内容', status: 'reading', finished: '', updated: '2026-11-29T00:00:00Z'
+    };
+    const libraryKey = 'career-window:literature:v1';
+    await windowPage.evaluate(({ libraryKey, legacy }) => {
+      localStorage.setItem(libraryKey, JSON.stringify({ version: 1, papers: [legacy] }));
+    }, { libraryKey, legacy });
+    const editor = await desk.newPage();
+    await editor.goto(base + '/career/window/literature/?id=legacy');
+    await editor.locator('textarea[name=thoughts]').fill('本地草稿');
+    await editor.getByText('草稿已自动保存', { exact: true }).waitFor();
+    await editor.reload();
+    await editor.getByText('已恢复本地草稿', { exact: true }).waitFor();
+    assert.equal(await editor.locator('textarea[name=thoughts]').inputValue(), '本地草稿');
+    await editor.locator('[data-literature-save]').click();
+    await editor.getByText('已保存到当前浏览器。', { exact: true }).waitFor();
+    const savedPaper = await editor.evaluate(key => JSON.parse(localStorage.getItem(key)).papers[0], libraryKey);
+    assert.equal(savedPaper.next, legacy.next);
+    assert.equal(savedPaper.summary, legacy.summary);
+    assert.equal(savedPaper.thoughts, '本地草稿');
+    await windowPage.locator('.desk-backup summary').click();
+    const bundleWait = windowPage.waitForEvent('download');
+    await windowPage.locator('[data-desk-download]').click();
+    const bundle = JSON.parse(await downloaded(await bundleWait));
+    assert.equal(bundle.study.tasks[0].done, true);
+    assert.equal(bundle.library.papers[0].thoughts, '本地草稿');
+    await desk.close();
+
     const blocked = await context();
     await blocked.addInitScript(() => { Storage.prototype.getItem = Storage.prototype.setItem = () => { throw new Error('Storage unavailable'); }; });
     const limited = await blocked.newPage();

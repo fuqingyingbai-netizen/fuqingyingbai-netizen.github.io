@@ -3,6 +3,7 @@
     <h2 id="literature-heading">我的文献库</h2>
     <a href="{{ '/career/window/literature/' | relative_url }}" target="_blank" rel="noopener" class="literature-primary" data-literature-add>＋ 记一篇</a>
   </div>
+  <div data-drafts="paper" hidden></div>
   <section class="literature-shelf" aria-label="文献列表">
     <div class="literature-filters" role="group" aria-label="按阅读状态筛选">
       <button type="button" data-literature-filter="all" aria-pressed="true">全部 <span>0</span></button>
@@ -12,6 +13,7 @@
     </div>
     <label class="sr-only" for="literature-search">搜索文献</label>
     <input id="literature-search" type="search" placeholder="搜索标题、标签或笔记" autocomplete="off">
+    <label class="star-filter"><input type="checkbox" data-only-stars> 只看收藏</label>
     <p class="literature-empty" data-literature-empty hidden></p>
     <ul class="literature-list" aria-label="按最近更新排序的文献" data-literature-list></ul>
     <div class="literature-backup">

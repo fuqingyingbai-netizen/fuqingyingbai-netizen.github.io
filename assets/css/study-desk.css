@@ -1,0 +1,144 @@
+.plan-window {
+  --subtle: color-mix(in srgb, var(--text) 40%, var(--muted));
+  padding: 16px;
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+.plan-window .window-header > a { font-size: .8125rem; }
+.plan-window .window-brand img { width: 30px; height: 30px; }
+.plan-window .window-brand h1 { font-size: 1.25rem; }
+.plan-window .window-views {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.1rem), 1fr));
+  gap: 2px;
+  margin: 12px 0 14px;
+}
+.plan-window .window-views a { padding: 7px 1px; font-size: .875rem; }
+.plan-window .window-views a:hover { background: var(--surface); text-decoration: none; }
+#literature { padding-top: 0; }
+.window-header, .window-brand, .window-progress-meta, .desk-row, .desk-date { flex-wrap: wrap; }
+#weekly-plan .window-progress { padding: 10px 14px 12px; margin-top: 9px; }
+.window-progress-meta { font-size: .8125rem; margin-bottom: 6px; }
+.window-progress-meta strong { margin-right: auto; color: var(--hero-text); font-size: 1rem; }
+.window-week-heading { margin: 12px 0 8px; }
+.window-week-heading h2 { font-size: .9375rem; }
+.window-week-nav > select, .window-week-nav .window-current, .career-task-kind, .window-more > summary,
+.window-resources li > a, .window-resource-notes, .career-week-review textarea,
+.window-backups button, .window-appearance, .window-appearance select { font-size: .8125rem; }
+.career-task-list label, .plan-window summary, .window-output p { font-size: .875rem; line-height: 1.55; }
+.career-task-list li { padding: 9px 12px; }
+.career-task-kind { margin-bottom: 2px; }
+.window-plan-title, .window-time-budget, .window-footer, .window-context, .window-storage, .career-save-status {
+  color: var(--subtle);
+  font-size: .8125rem;
+}
+.window-footer-row { flex-wrap: wrap; }
+.window-week-extras { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem),1fr)); }
+.plan-window :is(button, input) { font: inherit; }
+.plan-window button { font-size: .875rem; }
+.desk-day, .desk-date, .desk-row, .desk-tasks li, .desk-tasks label { display: flex; align-items: center; gap: 8px; }
+.desk-day, .desk-row, .desk-tasks li { justify-content: space-between; }
+.desk-day {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--hero);
+  color: var(--hero-text);
+}
+.desk-day h2 { margin: 2px 0 0; font-size: 1.35rem; letter-spacing: .02em; }
+.desk-date label { position: relative; color: var(--hero-muted); font-size: .875rem; }
+.desk-date label::after { content: '⌄'; padding-left: 6px; }
+.desk-date label:focus-within { outline: 2px solid var(--hero-text); }
+.desk-date input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.desk-date input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.desk-date button { border: 0; padding: 2px 6px; background: #ffffff16; color: inherit; }
+.desk-ring {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  background: radial-gradient(closest-side, var(--hero) 85%, transparent 88%),
+    conic-gradient(#badfd3 var(--done), #ffffff2b 0);
+  font-size: 1rem;
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+.desk-add { display: flex; gap: 7px; margin: 12px 0; }
+.desk-add input, #journal input {
+  min-width: 0;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 1rem;
+}
+.desk-primary {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  padding: 7px 13px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  font-size: .875rem;
+  color: var(--surface);
+  background: var(--accent);
+}
+.desk-card, .desk-tasks li, .desk-logs li {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+.desk-card { margin-top: 10px; }
+.desk-card > summary { padding: 0; font-weight: 600; }
+.desk-card > summary span { float: right; color: var(--subtle); font-size: .8125rem; font-weight: 400; }
+.desk-tasks, .desk-logs { display: grid; gap: 7px; list-style: none; margin: 0; padding: 0; }
+.desk-tasks li { padding: 7px 9px 7px 12px; }
+.desk-tasks label { flex: 1; align-items: flex-start; padding: 3px 0; cursor: pointer; }
+.desk-tasks input { flex: none; width: 19px; height: 19px; margin: 2px 1px 0 0; accent-color: var(--accent); }
+.desk-tasks input:checked + span { color: var(--subtle); text-decoration: line-through; }
+.desk-tasks small { display: block; color: var(--accent); }
+.desk-tasks button { font-size: 1.15rem; line-height: 1; border: 0; padding: 8px; color: var(--subtle); }
+.desk-tasks button:hover { background: var(--tint); }
+.desk-picker button { display: grid; gap: 2px; width: 100%; text-align: left; padding: 10px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.desk-picker button:first-child { margin-top: 10px; }
+.desk-picker button:last-child { padding-bottom: 0; }
+.desk-picker button span { color: var(--text); }
+.desk-picker button:hover strong { text-decoration: underline; }
+.desk-row h2 { margin: 0; font-size: .95rem; }
+.desk-row a, .desk-row span, .desk-footnote, .desk-message, .desk-backup p, .desk-summary summary { font-size: .8125rem; }
+.desk-message:empty { display: none; }
+.desk-row span, .desk-footnote, .desk-backup p { color: var(--subtle); }
+.desk-message { color: var(--accent); }
+.desk-reading > a { display: grid; gap: 4px; margin-top: 9px; padding: 9px 10px; border-radius: 8px; background: var(--tint); }
+.desk-reading > a span { font-size: .8125rem; }
+.desk-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; margin: 10px 0; }
+.desk-stats a { padding: 3px 2px; font-size: .8125rem; color: var(--subtle); }
+.desk-stats a + a { border-left: 1px solid var(--line); }
+.desk-stats strong { display: block; color: var(--accent); font-size: 1.1rem; }
+.desk-summary summary { padding: 7px 0 0; border-top: 1px solid var(--line); }
+.desk-summary details[open] summary { margin-bottom: 12px; }
+.desk-summary ul { padding-left: 20px; margin: 5px 0 12px; }
+.desk-summary p { white-space: pre-wrap; }
+.desk-logs { margin-top: 12px; }
+.desk-logs li { padding: 0; }
+.desk-logs a { padding: 12px; display: grid; gap: 4px; }
+.desk-logs a:hover { text-decoration: none; }
+.desk-logs a:hover strong { text-decoration: underline; }
+.desk-logs small, .desk-logs span { font-size: .8125rem; color: var(--subtle); }
+.desk-logs p { margin: 0; color: var(--text); font-size: .875rem; }
+@media (max-width: 350px) {
+  .plan-window { padding: 12px; }
+  .desk-day { padding: 12px; }
+  .window-week-nav .window-current { padding-inline: 4px; }
+  .plan-window .window-views a { font-size: .8125rem; }
+}
+@media (min-width: 600px) {
+  .plan-window { max-width: 550px; padding: 22px; background: var(--bg); }
+}

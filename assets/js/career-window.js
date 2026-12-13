@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const root = document.querySelector('[data-plan-window]');
-  if (!root && !document.querySelector('[data-literature-editor-page]')) return;
+  if (!root && !document.querySelector('.literature-editor')) return;
   const appearanceSelect = root?.querySelector('[data-window-appearance]');
   const appearanceKey = 'career-window:appearance:v1';
   function applyAppearance(value) {
@@ -19,6 +19,22 @@
   });
   if (!root || !window.careerCalendar) return;
   const { shanghaiDate, scheduleForDate } = window.careerCalendar;
+  const nav = document.querySelector('[data-window-views]');
+  function switchView() {
+    const section = location.hash.slice(1);
+    const active = [...nav.querySelectorAll('a')].find(link => link.hash === location.hash);
+    const target = active ? section : 'today';
+    for (const link of nav.querySelectorAll('a')) {
+      const page = document.getElementById(link.hash.slice(1));
+      page.hidden = page.id !== target;
+      if (page.hidden) link.removeAttribute('aria-current');
+      else link.setAttribute('aria-current', 'page');
+    }
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', switchView);
+  nav.hidden = false;
+  switchView();
   const more = root.querySelector('.window-more');
   more?.addEventListener('keydown', event => {
     if (event.key === 'Escape' && more.open) { event.preventDefault(); more.open = false; more.querySelector('summary').focus(); }
@@ -48,7 +64,6 @@
     const progress = root.querySelector('[data-window-progress]');
     progress.max = tasks.length;
     progress.value = done;
-    root.querySelector('[data-window-date]').textContent = today;
     const inCurrent = calendar.status === 'active' && selected === calendar.index;
     const progressLabel = root.querySelector('[data-window-progress-label]');
     if (progressLabel) progressLabel.textContent = inCurrent ? '本周进度' : '所选周进度';
@@ -72,7 +87,7 @@
   next.addEventListener('click', () => { move(selected + 1); if (next.disabled) select.focus(); });
   select.addEventListener('change', () => move(weeks.findIndex(week => week.dataset.week === select.value)));
   current.addEventListener('click', () => { followingCurrent = true; selected = calendar.index; render(); });
-  root.addEventListener('change', render);
+  root.addEventListener('plan-progress', render);
   window.addEventListener('storage', render);
   function refreshDate() {
     const updated = shanghaiDate();

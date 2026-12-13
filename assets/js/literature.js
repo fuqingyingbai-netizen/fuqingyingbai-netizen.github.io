@@ -36,7 +36,7 @@
     const ids = new Set();
     for (const paper of data.papers) {
       if (!paper || typeof paper.id !== 'string' || !paper.id || paper.id.length > 80 || ids.has(paper.id) ||
-          !Object.hasOwn(labels, paper.status) ||
+          !Object.hasOwn(labels, paper.status) || (paper.starred !== undefined && typeof paper.starred !== 'boolean') ||
           !Object.entries(limits).every(([name, max]) => typeof paper[name] === 'string' && paper[name].length <= max) ||
           typeof paper.next !== 'string' || paper.next.length > 4000 ||
           !paper.title.trim() || (paper.source && !parseSource(paper.source)) ||
@@ -98,8 +98,7 @@
   }
 
   function initLibrary(view) {
-    const plan = document.querySelector('#weekly-plan');
-    const nav = document.querySelector('[data-window-views]');
+    const stars = view.querySelector('[data-only-stars]');
     const addLink = view.querySelector('[data-literature-add]');
     const list = view.querySelector('[data-literature-list]');
     const search = view.querySelector('#literature-search');
@@ -118,6 +117,7 @@
       }
       const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
       const results = papers.filter(paper => {
+        if (stars.checked && !paper.starred) return false;
         if (filter !== 'all' && paper.status !== filter) return false;
         const haystack = fields.map(name => paper[name]).join('\n').toLowerCase();
         return terms.every(term => haystack.includes(term));
@@ -137,7 +137,7 @@
         link.rel = addLink.rel;
         link.dataset.paperId = paper.id;
         if (focused === paper.id) nextFocus = link;
-        title.textContent = paper.title;
+        title.textContent = (paper.starred ? '★ ' : '') + paper.title;
         meta.textContent = [labels[paper.status], paper.citation, paper.tags, paper.position].filter(Boolean).join(' · ');
         link.append(title, meta);
         item.append(link);
@@ -151,6 +151,7 @@
     }
 
     function refresh() {
+      window.studyRecords.showDrafts(view.querySelector('[data-drafts]'), addLink.href);
       try {
         papers = readLibrary();
         if (message.textContent === storageMessage) message.textContent = '';
@@ -160,18 +161,7 @@
       render();
     }
 
-    function switchView() {
-      const active = location.hash === '#literature';
-      const changed = active !== !view.hidden;
-      view.hidden = !active;
-      plan.hidden = active;
-      for (const link of nav.querySelectorAll('a')) {
-        if (link.hash === (active ? '#literature' : '#weekly-plan')) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
-      }
-      if (changed) window.scrollTo(0, 0);
-    }
-
+    stars.addEventListener('change', render);
     search.addEventListener('input', render);
     for (const button of filters) {
       button.addEventListener('click', () => {
@@ -222,7 +212,9 @@
         message.textContent = '已导入 ' + added + ' 篇，跳过 ' + (imported.length - added) + ' 篇重复文献。';
         if (added) {
           filter = 'all';
+          stars.checked = false;
           search.value = '';
+          window.dispatchEvent(new Event('library-imported'));
         }
         render();
       } catch (error) {
@@ -230,10 +222,12 @@
       }
     });
     watchLibrary(refresh);
-    window.addEventListener('hashchange', switchView);
-    nav.hidden = false;
+    window.addEventListener('storage', event => {
+      if (event.key?.startsWith(window.studyRecords.draftPrefix + 'paper:')) {
+        window.studyRecords.showDrafts(view.querySelector('[data-drafts]'), addLink.href);
+      }
+    });
     refresh();
-    switchView();
   }
 
   function initEditor(view) {
@@ -244,6 +238,8 @@
     const exportButton = view.querySelector('[data-literature-markdown]');
     const deleteButton = view.querySelector('[data-literature-delete]');
     const back = view.querySelector('[data-literature-close]');
+    const drafts = window.studyRecords.draftSession('paper', form, message);
+    const star = form.elements.namedItem('starred');
     let id = new URLSearchParams(location.search).get('id');
     let selected = null;
     let baseline;
@@ -251,22 +247,16 @@
     let dirty = false;
 
     function readDraft() {
-      return Object.fromEntries(fields.map(name => [name, form.elements.namedItem(name).value.trim()]));
+      const draft = Object.fromEntries(fields.map(name => [name, form.elements.namedItem(name).value.trim()]));
+      return { ...draft, starred: star.checked };
     }
 
     function signature(data) {
-      return JSON.stringify(fields.map(name => data[name]));
-    }
-
-    function warnBeforeLeaving(event) {
-      event.preventDefault();
-      event.returnValue = true;
+      return JSON.stringify([...fields.map(name => data[name]), data.starred]);
     }
 
     function updateDirty() {
       dirty = signature(readDraft()) !== baseline;
-      if (dirty) window.addEventListener('beforeunload', warnBeforeLeaving);
-      else window.removeEventListener('beforeunload', warnBeforeLeaving);
     }
 
     function showSavedDetails() {
@@ -292,8 +282,12 @@
     function refresh() {
       if (dirty || writing) return;
       try {
-        const paper = id === null ? null : readLibrary().find(entry => entry.id === id);
-        if (id !== null && !paper) throw new Error('当前浏览器里找不到这篇文献，请返回文献库。');
+        let paper = id === null ? null : readLibrary().find(entry => entry.id === id);
+        if (id !== null && !paper) {
+          if (!drafts.recoverDeleted(id)) throw new Error('当前浏览器里找不到这篇文献，请返回文献库。');
+          id = null;
+          paper = null;
+        }
         if (!form.hidden && JSON.stringify(paper) === JSON.stringify(selected)) return;
         selected = paper;
         form.reset();
@@ -302,11 +296,13 @@
           input.setCustomValidity('');
           if (paper) input.value = paper[name];
         }
+        star.checked = paper?.starred === true;
         baseline = signature(readDraft());
         showSavedDetails();
         form.hidden = false;
         save.hidden = false;
         message.textContent = '';
+        if (drafts.restore(paper)) updateDirty();
       } catch (error) {
         form.hidden = true;
         save.hidden = true;
@@ -319,10 +315,12 @@
       form.elements.namedItem('source').setCustomValidity('');
       message.textContent = '';
       updateDirty();
+      drafts.changed(dirty);
     });
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (writing) return;
+      if (writing || !drafts.canSave()) return;
+      drafts.flush();
       const draft = readDraft();
       const invalidField = !draft.title ? 'title' : draft.source && !parseSource(draft.source) ? 'source' : null;
       if (invalidField) {
@@ -350,6 +348,7 @@
         selected = saved;
         baseline = signature(saved);
         updateDirty();
+        drafts.saved(saved);
         if (id === null) {
           id = paperId;
           const url = new URL(location.href);
@@ -357,7 +356,8 @@
           history.replaceState(history.state, '', url.href);
         }
         showSavedDetails();
-        message.textContent = '已保存到当前浏览器。';
+        if (dirty) drafts.changed(true);
+        message.textContent = dirty ? '有新修改，正在保存草稿。' : '已保存到当前浏览器。';
       } catch (error) {
         message.textContent = error.message;
       } finally {
@@ -373,7 +373,7 @@
           ensureCurrent(latest);
           return latest.filter(paper => paper.id !== selected.id);
         });
-        window.removeEventListener('beforeunload', warnBeforeLeaving);
+        drafts.clear();
         location.replace(back.href);
       } catch (error) {
         message.textContent = error.message;
@@ -404,6 +404,7 @@
     refresh();
   }
 
+  window.paperLibrary = { read: readLibrary, key: storageKey, parse: parseLibrary, sourceKey };
   const library = document.querySelector('#literature');
   const editor = document.querySelector('[data-literature-editor-page]');
   if (library) initLibrary(library);

@@ -54,7 +54,7 @@
 #literature .literature-filters button { min-width: 0; padding-inline: 3px; white-space: nowrap; }
 .literature-filters button[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); font-weight: 650; }
 .literature-filters button span { font-size: .75rem; font-variant-numeric: tabular-nums; }
-:where(#literature, .literature-editor) :is(input:not([type="file"]), textarea, select) {
+:where(#literature, .literature-editor) :is(input:not([type="file"],[type="checkbox"]), textarea, select) {
   display: block;
   width: 100%;
   min-width: 0;
@@ -130,4 +130,26 @@
 .literature-message:empty { margin: 0; }
 @media (max-height: 400px) {
   .literature-editor-heading { position: static; }
+}
+.literature-filters { gap: 5px; }
+.star-filter, .literature-editor .paper-star { display: flex; align-items: center; gap: 6px; font-size: .875rem; }
+.star-filter { margin-top: 10px; }
+.star-filter input, .paper-star input { accent-color: var(--accent); width: 17px; height: 17px; margin: 0; }
+[data-drafts] a { display: block; background: var(--tint); margin-bottom: 8px; padding: 9px 12px; font-size: .875rem; overflow-wrap: anywhere; border-radius: 8px; }
+.paper-workspace, .paper-workspace > form, .literature-editor form label, .literature-editor form { min-width: 0; }
+.literature-editor form { grid-template-columns: minmax(0, 1fr); }
+.paper-preview { min-width: 0; margin-top: 16px; }
+.paper-preview-bar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; font-size: .875rem; }
+.paper-preview iframe { width: 100%; display: block; height: 50vh; border: 1px solid var(--line); border-radius: 8px; }
+.log-heading { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) minmax(12rem, 25%); }
+@media (max-width: 600px) {
+  .log-heading { grid-template-columns: minmax(0, 1fr); }
+  .literature-editor-heading { padding: 8px 0; }
+  .literature-editor-heading:has([data-discard-draft]:not([hidden])) h1 { display: none; }
+}
+@media (min-width: 900px) {
+  .literature-editor:has(.with-pdf) { max-width: 1900px; }
+  .paper-workspace.with-pdf { display: grid; grid-template-columns: 1.12fr 1fr; gap: 20px; align-items: start; }
+  .paper-preview { position: sticky; top: 9rem; }
+  .paper-preview iframe { height: calc(100dvh - 13rem); min-height: 260px; }
 }

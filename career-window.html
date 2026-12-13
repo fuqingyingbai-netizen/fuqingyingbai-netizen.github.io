@@ -16,22 +16,27 @@ sitemap: false
   <title>本周计划 · {{ site.title | escape }}</title>
   <link rel="icon" href="{{ '/assets/img/plan-window.svg' | relative_url }}" type="image/svg+xml">
   <link rel="manifest" href="{{ '/career-window.webmanifest' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/career-window.css' | relative_url }}?v=4">
-  <link rel="stylesheet" href="{{ '/assets/css/literature.css' | relative_url }}?v=2">
-  <script defer src="{{ '/assets/js/career.js' | relative_url }}?v=20261130"></script>
-  <script defer src="{{ '/assets/js/career-window.js' | relative_url }}?v=5"></script>
-  <script defer src="{{ '/assets/js/literature.js' | relative_url }}?v=2"></script>
+  <link rel="stylesheet" href="{{ '/assets/css/career-window.css' | relative_url }}?v=6">
+  <link rel="stylesheet" href="{{ '/assets/css/literature.css' | relative_url }}?v=3">
+  <link rel="stylesheet" href="{{ '/assets/css/study-desk.css' | relative_url }}?v=1">
+  <script defer src="{{ '/assets/js/career.js' | relative_url }}?v=20261213"></script>
+  <script defer src="{{ '/assets/js/career-window.js' | relative_url }}?v=6"></script>
+  <script defer src="{{ '/assets/js/study-records.js' | relative_url }}?v=1"></script>
+  <script defer src="{{ '/assets/js/literature.js' | relative_url }}?v=3"></script>
+  <script defer src="{{ '/assets/js/study-desk.js' | relative_url }}?v=1"></script>
+  <script defer src="{{ '/assets/js/study-backup.js' | relative_url }}?v=1"></script>
 </head>
 <body>
 <div class="plan-window">
-  <header class="window-header"><div class="window-brand"><img src="{{ '/assets/img/plan-window.svg' | relative_url }}" width="34" height="34" alt=""><h1>本周计划</h1></div><a href="{{ '/career/' | relative_url }}" target="_blank" rel="noopener">完整规划 <span aria-hidden="true">↗</span></a></header>
+  <header class="window-header"><div class="window-brand"><img src="{{ '/assets/img/plan-window.svg' | relative_url }}" width="34" height="34" alt=""><h1>学习手帐</h1></div><a href="{{ '/career/' | relative_url }}" target="_blank" rel="noopener">完整规划 <span aria-hidden="true">↗</span></a></header>
   <nav class="window-views" aria-label="桌面工具" data-window-views hidden>
-    <a href="#weekly-plan" aria-current="page">每周计划</a>
+    <a href="#today">今日</a>
+    <a href="#weekly-plan">每周计划</a>
     <a href="#literature">文献阅读</a>
+    <a href="#journal">科研日志</a>
   </nav>
+{% include study-desk.html %}
 <main id="weekly-plan" data-career-planner data-plan-window data-plan-id="{{ plan.id }}" data-plan-title="{{ plan.title | escape }}" data-plan-start="{{ plan.start }}" data-plan-end="{{ plan.end }}">
-  <p class="window-plan-title">{{ plan.title }}</p>
-  <p class="window-time-budget">{{ plan.time_budget_short | escape }}</p>
   <div class="window-week-nav" data-window-nav hidden>
     <button type="button" data-window-prev aria-label="前一周">←</button>
     <label class="sr-only" for="window-week-select">选择周次</label>
@@ -40,8 +45,7 @@ sitemap: false
     <button type="button" class="window-current" data-window-current>本周</button>
   </div>
   <div class="window-progress" data-window-progress-wrap hidden>
-    <div class="window-progress-meta"><span data-window-progress-label>本周进度</span><span data-window-date></span></div>
-    <div class="window-progress-numbers"><div><strong data-window-progress-text></strong><span>项已完成</span></div><span class="window-progress-percent" data-window-percent></span></div>
+    <div class="window-progress-meta"><span data-window-progress-label>本周进度</span><strong data-window-progress-text></strong><span data-window-percent></span></div>
     <progress data-window-progress max="{{ plan.lanes.size }}" value="0" aria-label="所选周完成进度"></progress>
   </div>
   <p class="window-context" role="status" aria-live="polite" data-window-context></p>
@@ -58,7 +62,7 @@ sitemap: false
       <details class="career-week-review" data-review-box hidden><summary>写本周复盘</summary><label for="{{ week.id }}-review" class="sr-only">第 {{ week.number }} 周复盘</label><textarea id="{{ week.id }}-review" data-review="{{ week.id }}" rows="3" maxlength="2000" placeholder="完成了什么？证据、问题和下一步……"></textarea></details>
       </div>
       {% if week.source_ids.size > 0 or week.review_sources.size > 0 %}
-      <details class="window-resources" open>
+      <details class="window-resources">
         <summary>学习资料 <span class="window-resource-count">{{ week.source_ids.size | plus: week.review_sources.size }} 项</span></summary>
         <ul>
           {% for source_id in week.source_ids %}
@@ -78,6 +82,8 @@ sitemap: false
     {% endfor %}
   </div>
   <p class="career-empty" data-empty hidden></p>
+  <p class="window-plan-title">{{ plan.title }}</p>
+  <p class="window-time-budget">{{ plan.time_budget_short | escape }}</p>
   <footer class="window-footer">
     <div class="window-footer-row"><p><span class="window-period-label">本期</span><span data-progress-text>已完成 0 / {{ task_count }} 项任务</span><span data-plan-status class="sr-only"></span></p>
     <progress data-career-progress max="{{ task_count }}" value="0" class="sr-only" aria-label="本期计划完成进度"></progress>

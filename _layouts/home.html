@@ -52,8 +52,13 @@ layout: default
   {% endfor %}
 {% endif %}
 
+{% assign activity_posts = '' | split: '' %}
 <div id="post-list" class="flex-grow-1 px-xl-1">
   {% for post in posts %}
+    {% if post.categories contains '每周总结' and post.tags contains 'GitHub' %}
+      {% assign activity_posts = activity_posts | push: post %}
+      {% continue %}
+    {% endif %}
     <article class="card-wrapper card">
       <a href="{{ post.url | relative_url }}" class="post-preview row g-0 flex-md-row-reverse">
         {% assign card_body_col = '12' %}
@@ -140,6 +145,13 @@ layout: default
   {% endfor %}
 </div>
 <!-- #post-list -->
+
+{% if activity_posts.size > 0 %}
+  <details class="home-activity"{% if activity_posts.size == posts.size %} open{% endif %}>
+    <summary>GitHub 公开项目周记（{{ activity_posts.size }} 篇）</summary>
+    {% include note-list.html posts=activity_posts %}
+  </details>
+{% endif %}
 
 {% if paginator.total_pages > 1 %}
   {% include post-paginator.html %}
