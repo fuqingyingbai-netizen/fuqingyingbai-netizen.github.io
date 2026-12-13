@@ -1,0 +1,24 @@
+{
+  "id": "retrieval-metric-v1",
+  "title": "检索到了错误资料",
+  "question": "2026 年 9 月的销售额是多少？",
+  "month": "2026-09",
+  "normal_source": "销售额按已支付订单的实付金额统计。",
+  "fault_source": "销售额按已支付订单的订单原价统计。",
+  "project_url": "/projects/#project-shopkeeper-agent",
+  "article_url": "/posts/练习项目总结-电商问数智能Agent/",
+  "orders": [
+    { "id": "D001", "date": "2026-09-04", "status": "paid", "gross_cents": 10000, "paid_cents": 8000 },
+    { "id": "D002", "date": "2026-09-12", "status": "paid", "gross_cents": 20000, "paid_cents": 15000 },
+    { "id": "D003", "date": "2026-09-27", "status": "paid", "gross_cents": 5000, "paid_cents": 4500 },
+    { "id": "D004", "date": "2026-10-02", "status": "paid", "gross_cents": 9900, "paid_cents": 9900 },
+    { "id": "D005", "date": "2026-09-28", "status": "cancelled", "gross_cents": 6000, "paid_cents": 0 }
+  ],
+  "areas": [
+    { "key": "lab", "title": "故障实验室", "description": "动手注入故障，观察问题怎样传递。", "url": "#fault-lab-guide", "x": 19, "y": 75, "icon": "flask" },
+    { "key": "projects", "title": "项目展厅", "description": "做过什么，为什么这样设计。", "url": "/projects/", "x": 83, "y": 76, "icon": "display" },
+    { "key": "notes", "title": "学习档案", "description": "从主题出发，串联笔记、项目与实验。", "url": "/notes/#topic-explorer", "x": 28, "y": 23, "icon": "book" },
+    { "key": "resources", "title": "资源库", "description": "找到值得反复使用的学习资料。", "url": "/resources/", "x": 57, "y": 14, "icon": "search" },
+    { "key": "career", "title": "计划板", "description": "长期方向、本周任务和阶段复盘。", "url": "/career/", "x": 85, "y": 26, "icon": "calendar" }
+  ]
+}

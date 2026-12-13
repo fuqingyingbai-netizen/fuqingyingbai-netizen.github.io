@@ -19,8 +19,9 @@ swcache: true
     "content": {{ content | jsonify }}
   }
   {% endfor %}
-  {% for tab in site.tabs %}
-  {% if tab.url == '/about/' or tab.url == '/resources/' or tab.url == '/career/' %}
+  {% assign searchable_pages = site.tabs | concat: site.pages %}
+  {% for tab in searchable_pages %}
+  {% if tab.url == '/about/' or tab.url == '/resources/' or tab.url == '/career/' or tab.url == '/station/' %}
   {% unless first %},{% endunless %}{% assign first = false %}
   {
     {% assign tab_key = tab.url | remove: '/' %}

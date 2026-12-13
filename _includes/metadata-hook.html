@@ -3,12 +3,12 @@
     if (localStorage.getItem('site-sidebar') === 'collapsed') document.documentElement.setAttribute('data-sidebar-collapsed', '');
   } catch (_) {}
 </script>
-<link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}?v=20261213">
+<link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}?v=20261213b">
 <link rel="stylesheet" href="{{ '/assets/css/site-navigation.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/css/site-motion.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/css/react-bits.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/css/context-panel.css' | relative_url }}">
-<script defer src="{{ '/assets/js/site-accessibility.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/site-accessibility.js' | relative_url }}?v=20261213b"></script>
 <script defer src="{{ '/assets/js/site-navigation.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/js/site-motion.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/js/react-bits.js' | relative_url }}"></script>
@@ -27,8 +27,16 @@
 <script defer src="{{ '/assets/js/diagram-viewer.js' | relative_url }}"></script>
 {% endif %}
 {% if page.layout == 'home' %}
-<link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}?v=20261213">
+<link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}?v=20261213b">
 <script defer src="{{ '/assets/js/home-scene.js' | relative_url }}"></script>
+{% endif %}
+{% if page.url == '/station/' %}
+<link rel="stylesheet" href="{{ '/assets/css/research-station.css' | relative_url }}">
+<script defer src="{{ '/assets/js/research-station.js' | relative_url }}"></script>
+{% endif %}
+{% if page.url == '/notes/' %}
+<link rel="stylesheet" href="{{ '/assets/css/topic-explorer.css' | relative_url }}">
+<script defer src="{{ '/assets/js/topic-explorer.js' | relative_url }}"></script>
 {% endif %}
 {% if page.url == '/career/' or page.career_planner %}
 <link rel="stylesheet" href="{{ '/assets/css/career.css' | relative_url }}">

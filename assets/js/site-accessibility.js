@@ -64,4 +64,41 @@ document.addEventListener('DOMContentLoaded', () => {
     const heading = anchor.parentElement;
     anchor.setAttribute('aria-label', `链接到：${heading.textContent.trim()}`);
   });
+
+  const avatar = document.querySelector('#avatar[data-station-url]');
+  if (!avatar) return;
+  avatar.title = '单击返回首页 · 双击进入研究站';
+  avatar.setAttribute('aria-label', '返回首页，双击或按 Shift+Enter 进入研究站');
+  avatar.setAttribute('aria-keyshortcuts', 'Shift+Enter');
+  let homeTimer;
+  const cancelHome = () => {
+    clearTimeout(homeTimer);
+    homeTimer = null;
+  };
+  function enterStation() {
+    cancelHome();
+    location.assign(avatar.dataset.stationUrl);
+  }
+  avatar.addEventListener('click', event => {
+    // Only defer plain pointer clicks. Keep keyboard and modified links native.
+    if (event.defaultPrevented || event.detail === 0 || event.button !== 0 ||
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
+      cancelHome();
+      return;
+    }
+    event.preventDefault();
+    if (homeTimer) enterStation();
+    else homeTimer = setTimeout(() => {
+      homeTimer = null;
+      location.assign(avatar.href);
+    }, 450);
+  });
+  avatar.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      if (!event.repeat) enterStation();
+    }
+  });
+  avatar.addEventListener('blur', cancelHome);
+  window.addEventListener('pagehide', cancelHome);
 });

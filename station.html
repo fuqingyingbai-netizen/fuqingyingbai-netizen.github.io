@@ -1,0 +1,110 @@
+---
+title: 研究站
+permalink: /station/
+layout: default
+toc: false
+description: 一座像素研究站，连接项目、学习记录、资源与生涯规划。在故障实验室里预测、观察、修复和记录理解。
+search_content: 像素研究站 故障实验室 AI Agent 电商问数 检索错误资料 指标口径 SQL 实付金额 订单原价 项目展厅 学习档案 资源库 计划板 实验复盘
+---
+{% assign experiment = site.data.research_station %}
+<div class="research-station" data-research-station data-lab-state="normal">
+  <header class="station-heading">
+    <div><p class="station-eyebrow">学习 · 实践 · 探索</p><h1>{{ site.title }}的研究站</h1><p class="station-subtitle">把问题拆开，让理解慢慢发生。</p></div>
+    <a class="station-back" href="{{ '/notes/' | relative_url }}">直接阅读学习记录 <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <div class="station-scene-wrap">
+    <p class="station-scene-hint"><span class="station-scene-status" role="status"><span class="station-status-dot" aria-hidden="true"></span><span data-scene-status>研究站已就绪</span></span><span class="station-hint-secondary">点击区域，开始探索</span></p>
+    <div class="station-scene">
+      <picture><source media="(max-width: 700px)" srcset="{{ '/assets/img/research-station/station-small.webp' | relative_url }}"><img class="station-art" src="{{ '/assets/img/research-station/station.webp' | relative_url }}" alt="暖色灯光下的像素研究站：前方是故障实验室和项目展厅，后方是学习档案、资源库与计划板。" width="1536" height="1024" fetchpriority="high"></picture>
+      <svg class="station-monitor" viewBox="0 0 320 90" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="miter">
+          <path d="M20 22h23l10 10v32H20zM43 22v12h10M27 42h18M27 50h18"/>
+          <path class="station-wire" d="M66 44h27m-7-6 7 6-7 6"/>
+          <circle class="station-retrieval" cx="122" cy="40" r="15"/><path class="station-retrieval" d="m133 52 12 12"/>
+          <path class="station-wire station-fault-wire" d="M155 44h30m-7-6 7 6-7 6"/>
+          <ellipse cx="211" cy="27" rx="16" ry="7"/><path d="M195 27v32c0 10 32 10 32 0V27M195 42c0 10 32 10 32 0"/>
+          <path class="station-wire" d="M241 44h24m-7-6 7 6-7 6"/>
+          <path d="M278 27h31v29h-16l-10 10V56h-5zM286 40h2m6 0h2m6 0h1"/>
+        </g>
+      </svg>
+      <nav class="station-hotspots" aria-label="研究站区域">
+        {% for area in experiment.areas %}
+        <a class="station-hotspot station-hotspot--{{ area.key }}" style="--area-x: {{ area.x }}%; --area-y: {{ area.y }}%" href="{% if area.key == 'lab' %}#fault-lab-guide{% else %}{{ area.url | relative_url }}{% endif %}" {% if area.key == 'lab' %}data-open-lab{% endif %}>
+          <span class="station-hotspot-dot" aria-hidden="true"></span><span class="station-hotspot-label">{{ area.title }}<span aria-hidden="true">↗</span></span><span class="station-hotspot-tip">{{ area.description }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+    </div>
+  </div>
+
+  <section class="station-experiment-entry" aria-labelledby="station-entry-title">
+    <div><span class="station-pill">第一个实验</span><h2 id="station-entry-title">从一个故障开始</h2><p>{{ experiment.title }}</p></div>
+    <p class="station-entry-description">先猜测，再动手。用 {{ experiment.orders.size }} 笔虚构订单，观察一份资料怎样改变统计结果。</p>
+    <div class="station-entry-actions"><a class="station-primary" href="#fault-lab-guide" data-open-lab>进入实验 <span aria-hidden="true">→</span></a><a href="{{ experiment.article_url | relative_url }}">阅读项目复盘 ↗</a></div>
+  </section>
+
+  <nav class="station-directory" aria-label="研究站快捷入口">
+    {% for area in experiment.areas %}<a href="{% if area.key == 'lab' %}#fault-lab-guide{% else %}{{ area.url | relative_url }}{% endif %}" {% if area.key == 'lab' %}data-open-lab{% endif %}><span class="station-directory-number">0{{ forloop.index }}</span><span><strong>{{ area.title }}</strong><small>{{ area.description }}</small></span><span aria-hidden="true">↗</span></a>{% endfor %}
+  </nav>
+
+  <details class="station-guide" id="fault-lab-guide">
+    <summary>实验说明与文字导览</summary>
+    <div><h2>一份资料，两个统计口径</h2><p>示例问题：{{ experiment.question }}正确资料按实付金额统计；注入资料改成订单原价。即使字段存在、查询看似合理，统计口径也可能偏离问题。</p><ol><li>预测结果：你觉得回答会怎样变化？</li><li>注入故障：用订单原价说明替换实付金额说明。</li><li>查看变化：比较资料、字段、计算结果和虚构订单。</li><li>尝试修复：检查哪种修复真正解决了指标口径问题。</li><li>记录理解：写下证据与边界，导出自己的复盘。</li></ol><p>这是浏览器内可重复的规则演示，使用虚构数据和示意 SQL，不调用模型或真实数据库，也不代表关联项目的实际运行结果。关联项目与复盘用于进一步学习。</p><noscript><p>当前未启用 JavaScript。你仍可阅读这份导览，并通过上方入口访问全部栏目。</p></noscript><a href="{{ experiment.project_url | relative_url }}">查看关联项目 ↗</a></div>
+  </details>
+
+  <dialog class="station-lab" id="fault-lab" data-lab-dialog aria-labelledby="lab-title">
+    <div class="lab-header"><div><span class="lab-symbol" aria-hidden="true">⚗</span><h2 id="lab-title" tabindex="-1">故障实验室</h2><span class="station-pill">演示案例</span></div><button class="lab-close" type="button" data-close-lab aria-label="关闭故障实验室，返回研究站">返回研究站 <span aria-hidden="true">×</span></button></div>
+    <div class="lab-body">
+      <p class="lab-kicker">电商问数 · 指标口径</p><h3 class="lab-experiment-title">{{ experiment.title }}</h3>
+      <ol class="lab-steps" aria-label="实验步骤">
+        {% assign steps = '预测结果,注入故障,查看变化,尝试修复,记录理解' | split: ',' %}{% for step in steps %}<li><button type="button" data-lab-step="{{ forloop.index0 }}" disabled><span class="lab-step-number">{{ forloop.index }}</span><span>{{ step }}</span></button></li>{% endfor %}
+      </ol>
+      <div class="lab-question"><span>示例问题</span><strong>{{ experiment.question }}</strong></div>
+      <div class="lab-live-status" role="status" aria-live="polite" data-lab-status></div>
+
+      <section data-lab-panel="0" aria-labelledby="lab-predict-title">
+        <h4 id="lab-predict-title">先想一想，再开始</h4><p>如果检索资料把“实付金额”换成“订单原价”，后续回答可能发生什么？</p>
+        <fieldset class="lab-choices"><legend>你的预测</legend>
+          <label><input type="radio" name="lab-prediction" value="metric"><span>SQL 可能成立，但统计口径变了</span></label>
+          <label><input type="radio" name="lab-prediction" value="syntax"><span>SQL 一定会报语法错误</span></label>
+          <label><input type="radio" name="lab-prediction" value="same"><span>两份资料不会影响结果</span></label>
+        </fieldset><p class="lab-help">选择只是起点，接下来用证据检验它。</p>
+        <button class="station-primary" type="button" data-lab-next disabled>带着预测继续 →</button>
+      </section>
+
+      <section data-lab-panel="1" aria-labelledby="lab-inject-title" hidden>
+        <h4 id="lab-inject-title">只改变检索资料</h4><p>订单、日期范围和支付状态保持一致，观察资料口径这一个变化带来的影响。</p>
+        <div class="lab-source-grid"><article><span class="lab-source-label">正常资料</span><p>{{ experiment.normal_source }}</p></article><article class="lab-source-fault"><span class="lab-source-label">待注入资料</span><p>{{ experiment.fault_source }}</p></article></div>
+        <button class="station-primary" type="button" data-inject-fault>注入错误资料 →</button>
+      </section>
+
+      <section data-lab-panel="2" aria-labelledby="lab-observe-title" hidden>
+        <h4 id="lab-observe-title">看看偏差从哪里出现</h4>
+        <ol class="lab-workflow" aria-label="故障传递过程"><li>提问</li><li class="is-fault">检索<span>口径改变</span></li><li>生成 SQL</li><li>计算</li><li>回答</li></ol>
+        <div class="lab-source-grid"><article><span class="lab-source-label">正常资料</span><p>{{ experiment.normal_source }}</p></article><article class="lab-source-fault"><span class="lab-source-label">注入资料</span><p>{{ experiment.fault_source }}</p></article></div>
+        <div class="lab-results"><article><span>按实付金额</span><strong data-normal-total></strong></article><article class="lab-result-fault"><span>按订单原价</span><strong data-fault-total></strong></article><p>同一批订单，相差 <strong data-total-difference></strong>。<span>查询能成立，并不等于业务含义正确。</span></p></div>
+        <details class="lab-evidence"><summary>查看虚构订单与示意 SQL</summary><div class="lab-table-scroll"><table><caption>5 笔虚构订单；仅统计 9 月已支付订单</caption><thead><tr><th scope="col">订单</th><th scope="col">日期</th><th scope="col">状态</th><th scope="col">原价</th><th scope="col">实付</th><th scope="col">计入</th></tr></thead><tbody data-order-rows></tbody></table></div><div class="lab-sql-grid"><div><strong>正常口径 · 示意 SQL</strong><pre><code data-normal-sql></code></pre></div><div><strong>注入后 · 示意 SQL</strong><pre><code data-fault-sql></code></pre></div></div></details>
+        <fieldset class="lab-choices lab-choices-inline"><legend>你认为偏差从哪里开始？</legend><label><input type="radio" name="lab-diagnosis" value="retrieval"><span>检索资料</span></label><label><input type="radio" name="lab-diagnosis" value="generation"><span>SQL 生成</span></label><label><input type="radio" name="lab-diagnosis" value="execution"><span>计算执行</span></label></fieldset>
+        <p class="lab-feedback" data-diagnosis-feedback aria-live="polite"></p><button class="station-primary" type="button" data-lab-next disabled>尝试修复 →</button>
+      </section>
+
+      <section data-lab-panel="3" aria-labelledby="lab-repair-title" hidden>
+        <h4 id="lab-repair-title">选一个办法，验证它</h4><p>修复后，用相同的订单和范围重新计算，再对照基线。</p>
+        <fieldset class="lab-choices"><legend>你的修复方式</legend><label><input type="radio" name="lab-repair" value="source"><span>换回正确的指标说明，重新选择字段</span></label><label><input type="radio" name="lab-repair" value="syntax"><span>只检查 SQL 语法，保持资料不变</span></label><label><input type="radio" name="lab-repair" value="wording"><span>只重写回答，保持查询字段不变</span></label></fieldset>
+        <button class="station-primary" type="button" data-apply-repair disabled>应用并重新计算</button>
+        <div class="lab-repair-result" data-repair-result hidden aria-live="polite"><span data-repair-label></span><strong data-repair-total></strong><p data-repair-feedback></p></div>
+        <button class="station-primary" type="button" data-lab-next hidden>记录这次理解 →</button>
+      </section>
+
+      <section data-lab-panel="4" aria-labelledby="lab-review-title" hidden>
+        <h4 id="lab-review-title">把这次理解留下来</h4><p class="lab-review-conclusion">修复后的结果与基线一致。这个演示验证了资料口径这一处故障；真实项目还需要更多输入和边界用例。</p>
+        <div class="lab-review-fields"><label for="lab-observation">我观察到了什么？<textarea id="lab-observation" data-lab-review="observation" maxlength="1500" rows="3" placeholder="记录资料、字段或结果中一处具体变化……"></textarea></label><label for="lab-reason">为什么会出错？<textarea id="lab-reason" data-lab-review="reason" maxlength="1500" rows="3" placeholder="偏差从哪里开始，又怎样传递下去？"></textarea></label><label for="lab-verification">如何验证修复有效？<textarea id="lab-verification" data-lab-review="verification" maxlength="1500" rows="3" placeholder="对照了什么证据，还有哪些情况没测过？"></textarea></label></div>
+        <p class="lab-storage-note">复盘仅保存在当前浏览器，不上传、不跨设备同步。清理浏览器数据前可先导出。</p><p class="lab-save-status" data-lab-save-status role="status" aria-live="polite"></p><button class="station-primary" type="button" data-export-lab>导出实验复盘 ↓</button>
+      </section>
+      <footer class="lab-footer"><button type="button" data-reset-lab title="重新开始实验，保留已写的复盘">重新开始</button><a href="{{ experiment.project_url | relative_url }}">关联项目：电商问数 Agent ↗</a><a href="{{ experiment.article_url | relative_url }}">阅读项目复盘 ↗</a></footer>
+      <details class="lab-method"><summary>这个实验如何运行？</summary><p>按固定规则从虚构订单中筛选日期和支付状态，再分别汇总实付金额与订单原价。计算在浏览器内完成，SQL 用来解释等价过程，不连接模型或真实数据库。演示资料不代表关联项目的实际运行记录。</p></details>
+    </div>
+  </dialog>
+  <script type="application/json" data-lab-config>{{ experiment | jsonify }}</script>
+</div>

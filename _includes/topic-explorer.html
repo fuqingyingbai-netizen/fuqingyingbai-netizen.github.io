@@ -1,0 +1,40 @@
+{% assign topic_posts = site.posts | where_exp: 'post', 'post.hidden != true' %}
+<details class="topic-explorer" id="topic-explorer" data-topic-explorer>
+  <summary class="topic-summary">
+    <span class="topic-summary-mark" aria-hidden="true">✦</span>
+    <span class="topic-summary-copy"><strong>主题探索</strong><span>从一个关键词出发，把笔记、项目与实验串起来。</span></span>
+    <span class="topic-summary-action" aria-hidden="true"><span class="topic-when-closed">展开星图</span><span class="topic-when-open">收起星图</span><span class="topic-summary-chevron">⌄</span></span>
+  </summary>
+  <div class="topic-body">
+    <div class="topic-fallback" data-topic-fallback><p>按标签查找学习记录，也可以继续阅读下面的文章列表。</p><a href="{{ '/tags/' | relative_url }}">查看全部标签 →</a></div>
+    <div data-topic-interactive hidden>
+      <header class="topic-intro"><div><p class="topic-kicker">学习档案 · 主题终端</p><h2>让知识点找到彼此</h2></div><p class="topic-total" data-topic-total></p></header>
+      <p class="topic-help" id="topic-help">选择主题，查看相关笔记与实践。<span>数字为文章数。</span></p>
+      <div class="topic-choices" role="group" aria-label="选择探索主题" aria-describedby="topic-help" data-topic-choices></div>
+      <details class="topic-other-topics" data-topic-overflow hidden><summary><span>更多主题</span><small data-topic-overflow-count></small></summary><div class="topic-choices" role="group" aria-label="更多探索主题" data-topic-other-choices></div></details>
+      <p class="topic-selection-status" role="status" aria-live="polite" aria-atomic="true" data-topic-status></p>
+      <div class="topic-chart" data-topic-chart>
+        <svg class="topic-wires" aria-hidden="true" focusable="false" data-topic-wires></svg>
+        <div class="topic-hub" data-topic-hub><span class="topic-hub-star" aria-hidden="true"></span><span class="topic-hub-kicker">正在探索</span><strong data-topic-name></strong><a class="topic-archive-link" data-topic-archive>按标签阅读 ↗</a></div>
+        <ul class="topic-nodes" aria-label="当前主题的关联内容" data-topic-nodes></ul>
+      </div>
+      <button class="topic-more" type="button" data-topic-more hidden></button>
+      <div class="topic-legend" aria-label="连线说明"><span><i aria-hidden="true"></i>共同标签</span><span><i class="topic-line-explicit" aria-hidden="true"></i>文章与项目中的明确关联</span></div>
+      <div class="topic-related" data-topic-related-wrap hidden><span>沿着这些主题继续</span><div role="group" aria-label="相邻主题" data-topic-related></div></div>
+      <p class="topic-footnote">主题随公开记录更新。</p>
+    </div>
+  </div>
+  <script type="application/json" data-topic-data>
+  {
+    "featuredTopics": {{ site.data.topic_explorer.featured_topics | jsonify | replace: '<', '\u003c' }},
+    "posts": [
+      {% for post in topic_posts %}{% unless forloop.first %},{% endunless %}{"url": {{ post.url | relative_url | jsonify | replace: '<', '\u003c' }}, "title": {{ post.title | jsonify | replace: '<', '\u003c' }}, "date": {{ post.date | date: '%Y-%m-%d' | jsonify }}, "tags": {{ post.tags | jsonify | replace: '<', '\u003c' }}}{% endfor %}
+    ],
+    "projects": [
+      {% for project in site.data.projects.projects %}{% unless forloop.first %},{% endunless %}{% capture topic_project_url %}/projects/#project-{{ project.repo }}{% endcapture %}{"url": {{ topic_project_url | relative_url | jsonify | replace: '<', '\u003c' }}, "title": {{ project.short_title | default: project.title | jsonify | replace: '<', '\u003c' }}, "tags": {{ project.tags | jsonify | replace: '<', '\u003c' }}, "article_url": {% if project.article_url %}{{ project.article_url | relative_url | jsonify | replace: '<', '\u003c' }}{% else %}null{% endif %}}{% endfor %}
+    ],
+    "experiments": [{"url": {{ '/station/#fault-lab' | relative_url | jsonify }}, "title": {{ site.data.research_station.title | jsonify | replace: '<', '\u003c' }}, "project_url": {{ site.data.research_station.project_url | relative_url | jsonify | replace: '<', '\u003c' }}, "article_url": {{ site.data.research_station.article_url | relative_url | jsonify | replace: '<', '\u003c' }}}],
+    "tagUrls": { {% for tag in site.tags %}{% unless forloop.first %},{% endunless %}{{ tag[0] | jsonify | replace: '<', '\u003c' }}: {{ tag[0] | slugify | url_encode | prepend: '/tags/' | append: '/' | relative_url | jsonify | replace: '<', '\u003c' }}{% endfor %} }
+  }
+  </script>
+</details>

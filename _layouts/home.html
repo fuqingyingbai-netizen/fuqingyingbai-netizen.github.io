@@ -4,12 +4,6 @@ layout: default
 
 {% include lang.html %}
 
-{% if paginator.page == 1 %}
-  {% include home-intro.html %}
-{% endif %}
-
-<div class="section-heading"><h2>最新记录</h2><a href="{{ '/notes/' | relative_url }}">全部学习记录 <span aria-hidden="true">→</span></a></div>
-
 {% assign all_pinned = site.posts | where: 'pin', 'true' %}
 {% assign all_normal = site.posts | where_exp: 'item', 'item.pin != true and item.hidden != true' %}
 
@@ -52,11 +46,17 @@ layout: default
   {% endfor %}
 {% endif %}
 
-{% assign activity_posts = '' | split: '' %}
-<div id="post-list" class="flex-grow-1 px-xl-1">
+{% assign activity_posts = posts | where_exp: 'post', 'post.categories contains "每周总结" and post.tags contains "GitHub"' %}
+{% assign latest_count = posts.size | minus: activity_posts.size %}
+<div class="home-board{% if paginator.page == 1 and latest_count >= 3 and latest_count <= 5 %} home-split{% endif %}">
+  {% if paginator.page == 1 %}
+    <div class="home-highlights">{% include home-intro.html %}</div>
+  {% endif %}
+  <section class="home-records" aria-labelledby="latest-title">
+    <div class="section-heading"><h2 id="latest-title">最新记录</h2><a href="{{ '/notes/' | relative_url }}">全部学习记录 <span aria-hidden="true">→</span></a></div>
+<div id="post-list" class="flex-grow-1">
   {% for post in posts %}
-    {% if post.categories contains '每周总结' and post.tags contains 'GitHub' %}
-      {% assign activity_posts = activity_posts | push: post %}
+    {% if activity_posts contains post %}
       {% continue %}
     {% endif %}
     <article class="card-wrapper card">
@@ -145,6 +145,8 @@ layout: default
   {% endfor %}
 </div>
 <!-- #post-list -->
+  </section>
+</div>
 
 {% if activity_posts.size > 0 %}
   <details class="home-activity"{% if activity_posts.size == posts.size %} open{% endif %}>

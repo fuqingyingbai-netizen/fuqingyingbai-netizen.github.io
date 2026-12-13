@@ -21,7 +21,7 @@ async function collapsed(page, expected) {
   const browser = await playwright[engine].launch({ ...(process.env.LAYOUT_EXECUTABLE ? { executablePath: process.env.LAYOUT_EXECUTABLE } : {}) });
   const results = [];
   try {
-    for (const width of [1440, 1920]) {
+    for (const width of [1440, 1920, 2560]) {
       const context = await browser.newContext({ viewport: { width, height: 1000 } });
       const page = await context.newPage();
       const errors = [];
@@ -32,6 +32,16 @@ async function collapsed(page, expected) {
       assert.equal(await page.locator('.home-scene').evaluate(el => getComputedStyle(el).animationIterationCount), '1');
       assert.equal(await page.locator('#panel-wrapper').isVisible(), false);
       const before = (await page.locator('.home-intro').boundingBox()).width;
+      if (width === 2560) {
+        const board = await page.locator('.home-board').boundingBox();
+        const available = await page.locator('#main-wrapper').boundingBox();
+        assert(board.width > available.width * 0.8, 'Homepage leaves too much space unused');
+        const count = await page.locator('#post-list > article').count();
+        if (count >= 3 && count <= 5) {
+          const records = await page.locator('.home-records').boundingBox();
+          assert(records.x >= board.x + before && Math.abs(records.y - board.y) < 2);
+        }
+      }
       const toggle = page.locator('#desktop-nav-toggle');
       assert(await toggle.evaluate(el => document.querySelector('#sidebar').contains(el)), 'Collapse control must be inside the left navigation');
       await toggle.focus();
@@ -111,6 +121,18 @@ async function collapsed(page, expected) {
     await collapsed(noStorage, true);
     await noStorage.locator('#desktop-nav-toggle').click();
     await collapsed(noStorage, false);
+    // Keep the original avatar shortcut working even when preferences are unavailable.
+    const avatar = noStorage.locator('#avatar');
+    await avatar.dblclick();
+    await noStorage.waitForURL('**/station/');
+    await noStorage.waitForFunction(() => document.querySelector('.station-art')?.naturalWidth > 0);
+    await noStorage.locator('.station-hotspot--notes').click();
+    await noStorage.waitForURL('**/notes/#topic-explorer');
+    await noStorage.locator('#topic-explorer[open] [data-topic-nodes] a').first().waitFor();
+    await avatar.press('Shift+Enter');
+    await noStorage.waitForURL('**/station/');
+    await avatar.click();
+    await noStorage.waitForURL(new URL('/', base).href);
     await blocked.close();
 
     const plain = await browser.newContext({ viewport: { width: 1440, height: 1000 }, javaScriptEnabled: false, reducedMotion: 'reduce' });

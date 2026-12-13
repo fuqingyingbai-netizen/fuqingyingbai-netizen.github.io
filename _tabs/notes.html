@@ -9,6 +9,7 @@ description: 按学习笔记、项目复盘、随笔与每周总结整理 AI 应
 <p class="page-lead">从智能体应用到机器人软件，这里记录我学过的方法、做过的实验和遇到的问题。</p>
 <nav class="notes-nav" aria-label="跳转到记录栏目"><a href="#learning">学习笔记</a><a href="#practice">项目复盘</a><a href="#essays">随笔</a><a href="#weekly">每周总结</a><a href="{{ '/archives/' | relative_url }}">按时间归档 →</a></nav>
 {% include reading-path.html %}
+{% include topic-explorer.html %}
 
 {% assign learning = site.posts | where_exp: 'post', 'post.categories contains "学习笔记" and post.hidden != true' %}
 {% assign practice = site.posts | where_exp: 'post', 'post.categories contains "项目实践" and post.hidden != true' %}

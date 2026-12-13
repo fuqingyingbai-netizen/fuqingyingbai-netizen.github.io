@@ -41,12 +41,47 @@
 }
 @media (min-width: 1200px) {
   #post-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-  #post-list .card-wrapper { margin-bottom: 0; }
+  .home-records #post-list .card-wrapper { margin-bottom: 0; }
   #post-list:has(> :last-child:nth-child(odd)) .card-wrapper:first-child { grid-column: 1 / -1; }
   #post-list .post-preview { height: 100%; }
 }
-@media (min-width: 1650px) {
-  [data-sidebar-collapsed] #main-wrapper > .container { max-width: 1460px; }
+/* Use the available space after the sidebar, keeping articles on their original measure. */
+@media (min-width: 1400px) {
+  #main-wrapper > .container { max-width: 2048px; }
+  [data-sidebar-collapsed] #main-wrapper > .container { max-width: 2260px; }
+  #main-wrapper main, #main-wrapper #tail-wrapper { width: 100%; padding-right: 1.5rem !important; }
+  #topbar #search { max-width: clamp(14rem, 15vw, 20rem); margin-right: 0; }
+}
+@media (min-width: 1820px) {
+  #main-wrapper main { container: homepage / inline-size; }
+}
+.home-board > * { min-width: 0; }
+/* Keep the list below on archive pages, or when the number of posts would
+   leave one side of the layout largely empty. */
+@container homepage (min-width: 88rem) {
+  .home-split {
+    display: grid;
+    grid-template-columns: minmax(0, 2.35fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 2.2cqi, 3rem);
+    margin: 1.25rem 0 2.25rem;
+  }
+  .home-split .home-intro { margin-top: 0; margin-bottom: 2rem; }
+  .home-split .featured-projects, .home-split .project-grid { margin-bottom: 0; }
+  .home-split .home-records { display: flex; flex-direction: column; }
+  .home-split .home-records .section-heading { margin: 0 0 1.25rem; }
+  .home-split #post-list { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin: 0; }
+  .home-split #post-list .post-preview { align-items: center; }
+  .home-split #post-list .card-wrapper { border-radius: 1.1rem; }
+  .home-intro .intro-role, .home-intro .intro-description, .home-intro .intro-actions { font-size: clamp(1rem, 1cqi, 1.2rem); }
+  .home-intro .eyebrow { font-size: .88rem; }
+  .section-heading h2 { font-size: 1.5rem; }
+  .section-heading > a { font-size: .94rem; }
+  .featured-projects .project-grid { gap: 1.3rem; }
+  .home-highlights .featured-projects .project-card { padding: 1.4rem; }
+  .featured-projects .project-card h3 { font-size: 1.28rem; }
+  .featured-projects .project-card > p:not(.project-kind) { font-size: 1rem; }
+  .featured-projects .project-kind, .featured-projects .project-tags li { font-size: .8rem; }
+  .featured-projects .project-actions { font-size: .9rem; }
 }
 @media (min-width: 640px) and (max-width: 1199px) {
   .intro-copy { max-width: 58%; }
