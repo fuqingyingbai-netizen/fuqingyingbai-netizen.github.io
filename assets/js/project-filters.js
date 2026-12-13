@@ -5,6 +5,8 @@
   const cards = [...document.querySelectorAll('.project-card[data-project-group]')];
   const sections = [...document.querySelectorAll('[data-project-section]')];
   const group = form.elements.group, tag = form.elements.tag;
+  const copy = form.querySelector('[data-copy-projects]');
+  const hint = form.querySelector('[data-copy-hint]');
   const tags = new Map(cards.map(card => [card, JSON.parse(card.dataset.projectTags)]));
   const matches = card => (!group.value || card.dataset.projectGroup === group.value) && (!tag.value || tags.get(card).includes(tag.value));
   function revealTarget() {
@@ -31,6 +33,8 @@
     const count = cards.filter(card => !card.hidden).length;
     form.querySelector('[data-project-result]').textContent = `显示 ${count} / ${cards.length} 个项目`;
     document.querySelector('[data-project-empty]').hidden = count > 0;
+    copy.hidden = !count || (!group.value && !tag.value);
+    hint.hidden = true;
   }
   function writeURL(method = 'replaceState') {
     const url = new URL(location.href);
@@ -49,6 +53,20 @@
     focusTarget(target);
   }
   form.addEventListener('submit', event => event.preventDefault());
+  copy.addEventListener('click', async () => {
+    // Only share the two filters, never an unrelated query or a previous anchor.
+    const url = new URL(location.pathname, location.origin);
+    for (const field of [group, tag]) {
+      if (field.value) url.searchParams.set(field.name, field.value);
+    }
+    try {
+      await navigator.clipboard.writeText(url.href);
+      hint.textContent = '已复制链接，打开后会显示相同的项目筛选。';
+    } catch {
+      hint.textContent = '浏览器未允许复制。可手动复制这个链接 ' + url.href;
+    }
+    hint.hidden = false;
+  });
   form.addEventListener('change', () => {
     // A deliberate new filter replaces the previous anchor target.
     const url = new URL(location.href); url.hash = '';

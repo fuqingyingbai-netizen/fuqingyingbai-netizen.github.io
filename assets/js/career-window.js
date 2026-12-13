@@ -2,7 +2,7 @@
   'use strict';
   const root = document.querySelector('[data-plan-window]');
   if (!root && !document.querySelector('.literature-editor')) return;
-  const appearanceSelect = root?.querySelector('[data-window-appearance]');
+  const appearanceSelect = document.querySelector('[data-window-appearance]');
   const appearanceKey = 'career-window:appearance:v1';
   function applyAppearance(value) {
     const appearance = ['light','dark'].includes(value) ? value : 'system';
@@ -15,13 +15,31 @@
     try { localStorage.setItem(appearanceKey,appearanceSelect.value); } catch { /* Appearance still works for this window. */ }
   });
   window.addEventListener('storage', event => {
-    if (event.key === appearanceKey) applyAppearance(event.newValue);
+    if (event.key === appearanceKey || event.key === null) applyAppearance(event.newValue);
   });
   if (!root || !window.careerCalendar) return;
   const { shanghaiDate, scheduleForDate } = window.careerCalendar;
   const nav = document.querySelector('[data-window-views]');
+  const compactLink = document.querySelector('[data-compact-link]');
+  compactLink.addEventListener('click', event => {
+    if (location.hash === '#compact' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        !window.matchMedia('(min-width: 52rem) and (pointer: fine)').matches) return;
+    // In an already narrow window or when popups are blocked, the same URL
+    // switches layout in place. The full desk keeps its filters and inputs.
+    const popup = window.open(compactLink.href, 'study-today', 'popup,width=390,height=560');
+    if (popup) {
+      event.preventDefault();
+      popup.opener = null;
+      popup.focus();
+    }
+  });
   function switchView() {
     const section = location.hash.slice(1);
+    const compact = section === 'compact';
+    nav.closest('.plan-window').classList.toggle('is-compact', compact);
+    compactLink.href = compact ? '#today' : '#compact';
+    compactLink.title = compact ? '展开完整手帐' : '打开今日小窗';
+    compactLink.querySelector('span').textContent = compact ? '展开手帐' : '小窗';
     const active = [...nav.querySelectorAll('a')].find(link => link.hash === location.hash);
     const target = active ? section : 'today';
     for (const link of nav.querySelectorAll('a')) {
@@ -88,7 +106,6 @@
   select.addEventListener('change', () => move(weeks.findIndex(week => week.dataset.week === select.value)));
   current.addEventListener('click', () => { followingCurrent = true; selected = calendar.index; render(); });
   root.addEventListener('plan-progress', render);
-  window.addEventListener('storage', render);
   function refreshDate() {
     const updated = shanghaiDate();
     if (updated !== today) {

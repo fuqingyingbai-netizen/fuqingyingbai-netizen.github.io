@@ -14,18 +14,30 @@
   const picker = document.querySelector('[data-week-picker]');
   const taskMessage = document.querySelector('[data-task-message]');
   const addForm = document.querySelector('[data-add-task]');
-  const search = document.querySelector('[data-log-search]');
-  const logList = document.querySelector('[data-logs]');
-  const addLog = document.querySelector('[data-add-log]');
+  const editor = document.querySelector('[data-task-editor]');
+  const editForm = editor.querySelector('form');
+  const editText = editForm.elements.namedItem('text');
+  const editDate = editForm.elements.namedItem('date');
+  const editMessage = editor.querySelector('[data-editor-message]');
+  const removeTask = editor.querySelector('[data-remove-task]');
+  const focusTask = editor.querySelector('[data-task-focus]');
+  const previous = document.querySelector('[data-prev-day]');
+  const next = document.querySelector('[data-next-day]');
+  const isDone = task => boxes.get(task.source)?.checked ?? task.done;
+  let editing;
   const addPaper = document.querySelector('[data-literature-add]');
+  const addLog = document.querySelector('[data-add-log]');
   const summary = document.querySelector('[data-week-summary]');
+  const downloadWeek = document.querySelector('[data-week-download]');
+  let readError = '';
   let today = shanghaiDate();
   day.value = today;
   let rangeStart;
   let recap;
   let lastDate;
-  let data = { tasks: [], logs: [] };
+  let data = { tasks: [], logs: [], sessions: [] };
   let papers = [];
+  const renderFocus = window.studyFocus.connect(refresh);
 
   function element(tag, text) {
     const node = document.createElement(tag);
@@ -39,32 +51,6 @@
     return value.toISOString().slice(0, 10);
   }
 
-  function renderLogs() {
-    const drafts = document.querySelector('[data-drafts="log"]');
-    store.showDrafts(drafts, addLog.href);
-    logList.replaceChildren();
-    const query = search.value.trim().toLowerCase();
-    const sorted = [...data.logs].sort((a, b) => b.date.localeCompare(a.date) || b.updated.localeCompare(a.updated));
-    for (const entry of sorted) {
-      const paper = papers.find(paper => paper.id === entry.paperId);
-      const title = paper?.title || entry.paperTitle;
-      if (![...Object.values(entry), title].join('\n').toLowerCase().includes(query)) continue;
-      const item = document.createElement('li');
-      const link = document.createElement('a');
-      link.href = store.editorUrl(addLog.href, entry.id);
-      link.target = '_blank';
-      link.rel = 'noopener';
-      link.append(element('small', entry.date), element('strong', entry.title));
-      if (title) link.append(element('span', '关联文献 · ' + title));
-      const snippet = entry.results || entry.issues || entry.thoughts;
-      if (snippet) link.append(element('p', snippet.slice(0, 160)));
-      item.append(link);
-      logList.append(item);
-    }
-    const message = document.querySelector('[data-log-message]');
-    message.textContent = logList.children.length ? '' : query ? '没有匹配的日志。' : '还没有日志，可以先记录一次实验或一个想法。';
-  }
-
   function renderReading() {
     const paper = papers.filter(item => item.status === 'reading').sort((a, b) => Date.parse(b.updated) - Date.parse(a.updated))[0];
     document.querySelector('[data-resume]').hidden = !paper;
@@ -75,38 +61,82 @@
     link.querySelector('span').textContent = paper.position ? '上次读到 · ' + paper.position : paper.citation;
   }
 
+  function renderChart(sessions) {
+    const chart = document.querySelector('[data-focus-chart]');
+    document.querySelector('[data-focus-week]').hidden = !sessions.length;
+    if (!sessions.length) return;
+    const days = Array.from({ length: 7 }, (_, i) => dayOffset(rangeStart, i));
+    const sums = days.map(date => sessions.reduce((sum, item) => sum + (item.date === date ? item.ms : 0), 0));
+    const max = Math.max(...sums);
+    document.querySelector('[data-focus-total]').textContent = '共 ' + window.studyFocus.duration(sums.reduce((a, b) => a + b));
+    chart.replaceChildren();
+    days.forEach((date, i) => {
+      const column = document.createElement('button');
+      column.type = 'button';
+      const ms = sums[i];
+      column.title = date + ' · 专注 ' + window.studyFocus.duration(ms);
+      column.setAttribute('aria-label', column.title);
+      column.setAttribute('aria-pressed', String(date === day.value));
+      column.style.setProperty('--height', ms / max * 100 + '%');
+      column.append(element('span', ms && ms < 60000 ? '<1' : Math.floor(ms / 60000)),
+        document.createElement('i'), element('span', '一二三四五六日'[i]));
+      column.addEventListener('click', () => {
+        day.value = date;
+        renderDay();
+        document.querySelector('[data-day-title]').scrollIntoView({ block: 'center' });
+      });
+      chart.append(column);
+    });
+  }
+
   function renderSummary(week, end) {
     const duringWeek = date => date >= rangeStart && date <= end;
     const weekTasks = week ? [...week.querySelectorAll('[data-task]')] : [];
     const completed = weekTasks.filter(box => box.checked);
-    const finished = papers.filter(paper => duringWeek(paper.finished));
-    const logs = data.logs.filter(log => duringWeek(log.date));
+    const finished = papers.filter(paper => duringWeek(paper.finished)).sort((a, b) => a.finished.localeCompare(b.finished));
+    const logs = data.logs.filter(log => duringWeek(log.date)).sort((a, b) => a.date.localeCompare(b.date));
     const extras = data.tasks.filter(task => !task.source && task.done && duringWeek(task.date));
+    const pending = data.tasks.filter(task => duringWeek(task.date) && !isDone(task)).sort((a, b) => a.date.localeCompare(b.date));
+    const sessions = data.sessions.filter(item => duringWeek(item.date)).sort((a, b) => a.date.localeCompare(b.date));
+    renderChart(sessions);
     const period = rangeStart.slice(5).replace('-', '.') + ' – ' + end.slice(5).replace('-', '.');
     document.querySelector('[data-visit-week]').dataset.weekId = week?.id || '';
+    document.querySelector('[data-week-review]').hidden = !week;
     document.querySelector('[data-week-range]').textContent = period;
     document.querySelector('[data-done-count]').textContent = week ? completed.length + ' / ' + weekTasks.length : '—';
     document.querySelector('[data-read-count]').textContent = finished.length;
     document.querySelector('[data-log-count]').textContent = logs.length;
     const groups = [
       ['已完成周任务', completed.map(box => box.labels[0].lastElementChild.textContent)],
-      ['已完成临时任务', extras.map(task => task.text)],
-      ['读完的文献', finished.map(paper => paper.title)],
-      ['科研日志', logs.map(log => log.date.slice(5) + ' · ' + log.title)]
+      ['已完成临时任务', extras.map(task => task.date.slice(5) + ' · ' + task.text)],
+      ['尚未完成的每日任务', pending.map(task => task.date.slice(5) + ' · ' + task.text)],
+      ['读完的文献', finished.map(paper => paper.title), finished, addPaper.href],
+      ['科研日志', logs.map(log => log.date.slice(5) + ' · ' + log.title), logs, addLog.href],
+      ['专注记录', sessions.map(item => item.date.slice(5) + ' · ' + (item.text || '自由专注') + ' · ' + window.studyFocus.duration(item.ms))]
     ];
     recap = ['# 一周回顾', '', rangeStart + ' 至 ' + end];
+    if (sessions.length) recap.push('', '专注总时长 ' + window.studyFocus.duration(sessions.reduce((sum, item) => sum + item.ms, 0)));
     summary.replaceChildren();
-    for (const [title, items] of groups) {
+    for (const [title, items, records, editorPath] of groups) {
       if (!items.length) continue;
       const list = document.createElement('ul');
       summary.append(element('strong', title), list);
       recap.push('', '## ' + title, '');
-      for (const text of items) {
-        list.append(element('li', text));
+      for (const [index, text] of items.entries()) {
+        const item = document.createElement('li');
+        if (editorPath) {
+          const link = element('a', text);
+          link.href = store.editorUrl(editorPath, records[index].id);
+          link.target = '_blank';
+          link.rel = 'noopener';
+          item.append(link);
+        } else item.textContent = text;
+        list.append(item);
         recap.push('- ' + text);
       }
     }
     const review = week?.querySelector('[data-review]').value.trim();
+    document.querySelector('[data-week-review]').textContent = review ? '编辑本周复盘' : '写本周复盘';
     if (review) {
       summary.append(element('strong', '本周复盘'), element('p', review));
       recap.push('', '## 本周复盘', '', review);
@@ -151,13 +181,106 @@
     choices.append(button);
   }
 
+  function findUnchanged(tasks, task) {
+    const match = tasks.find(entry => entry.id === task.id);
+    if (!match || match.date !== task.date || match.text !== task.text || match.done !== task.done) {
+      throw new Error('这项任务已经变动，请关闭后重新打开。');
+    }
+    return match;
+  }
+
+  function editTask(task) {
+    editing = task;
+    const linked = boxes.has(task.source);
+    editMessage.textContent = '';
+    editText.value = task.text;
+    editText.readOnly = linked;
+    editDate.value = task.date;
+    editor.querySelector('[data-task-source]').hidden = !linked;
+    removeTask.textContent = linked ? '移出当天安排' : '删除任务';
+    focusTask.hidden = !!data.timer || task.date !== today || isDone(task);
+    editor.showModal();
+    (linked ? editDate : editText).focus();
+  }
+
+  editor.querySelector('[data-close-task]').addEventListener('click', () => editor.close());
+  editor.querySelectorAll('[data-set-day]').forEach(button => {
+    button.addEventListener('click', () => { editDate.value = dayOffset(today, Number(button.dataset.setDay)); });
+  });
+  focusTask.addEventListener('click', () => {
+    if (editText.value !== editing.text || editDate.value !== editing.date) {
+      editMessage.textContent = '请先保存修改。';
+      return;
+    }
+    const focus = document.querySelector('[data-focus]');
+    const target = focus.querySelector('select');
+    if (data.timer || ![...target.options].some(option => option.value === editing.id)) {
+      editMessage.textContent = '请先结束正在进行的专注，并确认任务仍在今天的待办里。';
+      return;
+    }
+    editor.close();
+    focus.open = true;
+    target.value = editing.id;
+    focus.querySelector('[type="submit"]').focus();
+  });
+  editForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const task = editing;
+    const text = editText.value.trim();
+    const date = editDate.value;
+    if (!text) {
+      editMessage.textContent = '任务内容不能为空。';
+      editText.focus();
+      return;
+    }
+    if (await changeTasks(tasks => {
+      const match = findUnchanged(tasks, task);
+      match.date = date;
+      if (!boxes.has(task.source)) match.text = text;
+    })) {
+      editor.close();
+      if (date !== task.date) taskMessage.textContent = '已改到 ' + date + '。';
+    } else editMessage.textContent = taskMessage.textContent;
+  });
+  removeTask.addEventListener('click', async () => {
+    const task = editing;
+    if (!boxes.has(task.source) && !window.confirm('删除这条临时任务吗？已有专注记录将保留。')) return;
+    if (await changeTasks(tasks => {
+      const match = findUnchanged(tasks, task);
+      tasks.splice(tasks.indexOf(match), 1);
+    })) editor.close();
+    else editMessage.textContent = taskMessage.textContent;
+  });
+
+  function renderOverdue() {
+    const overdue = document.querySelector('[data-overdue]');
+    const list = overdue.querySelector('[data-overdue-list]');
+    const pending = day.value === today
+      ? data.tasks.filter(task => task.date < today && !isDone(task)).sort((a, b) => b.date.localeCompare(a.date))
+      : [];
+    overdue.hidden = !pending.length;
+    list.replaceChildren();
+    overdue.querySelector('[data-overdue-count]').textContent = pending.length + ' 项';
+    for (const task of pending) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.append(element('strong', task.date + ' · 移到今天'), element('span', task.text));
+      button.addEventListener('click', () => changeTasks(tasks => {
+        const match = findUnchanged(tasks, task);
+        if (!isDone(match)) match.date = today;
+      }));
+      list.append(button);
+    }
+  }
+
   function taskRow(task) {
     const box = boxes.get(task.source);
     const item = document.createElement('li');
+    item.dataset.taskId = task.id;
     const label = document.createElement('label');
     const check = document.createElement('input');
     check.type = 'checkbox';
-    check.checked = box ? box.checked : task.done;
+    check.checked = isDone(task);
     check.addEventListener('change', () => {
       if (box) {
         box.checked = check.checked;
@@ -166,44 +289,51 @@
         return;
       }
       changeTasks(tasks => {
-        const match = tasks.find(entry => entry.id === task.id);
-        if (match) match.done = check.checked;
+        findUnchanged(tasks, task).done = check.checked;
       });
     });
     const copy = document.createElement('span');
     if (box) copy.append(element('small', '周计划 · ' + box.labels[0].firstElementChild.textContent));
     copy.append(document.createTextNode(task.text));
     label.append(check, copy);
-    const remove = element('button', '×');
-    remove.type = 'button';
-    remove.title = box ? '移出当天安排' : '删除任务';
-    remove.setAttribute('aria-label', remove.title + ' ' + task.text);
-    remove.addEventListener('click', () => {
-      if (!box && !window.confirm('删除这条临时任务吗？')) return;
-      changeTasks(tasks => {
-        const index = tasks.findIndex(entry => entry.id === task.id);
-        if (index >= 0) tasks.splice(index, 1);
-      });
-    });
-    item.append(label, remove);
+    const edit = element('button', '···');
+    edit.type = 'button';
+    edit.title = '编辑、改期或移除';
+    edit.setAttribute('aria-label', edit.title + ' ' + task.text);
+    edit.setAttribute('aria-haspopup', 'dialog');
+    edit.addEventListener('click', () => editTask(task));
+    item.append(label, edit);
     return item;
   }
 
   function renderDay() {
+    if (!day.validity.valid) day.value = lastDate || today;
     const date = day.value;
     const weekday = new Date(date).getUTCDay();
     rangeStart = dayOffset(date, -((weekday + 6) % 7));
     const end = dayOffset(rangeStart, 6);
     const week = weeks.find(item => item.dataset.start === rangeStart);
     const scheduled = data.tasks.filter(task => task.date === date);
-    const done = scheduled.filter(task => boxes.get(task.source)?.checked ?? task.done).length;
+    renderFocus(data, data.tasks.filter(task => task.date === today && !isDone(task)), today);
+    const done = scheduled.filter(isDone).length;
     const count = document.querySelector('[data-day-count]');
     count.textContent = done + ' / ' + scheduled.length;
-    count.style.setProperty('--done', (scheduled.length ? done / scheduled.length : 0) * 100 + '%');
-    document.querySelector('[data-day-label]').textContent = date.slice(5).replace('-', ' 月 ') + ' 日  周' + '日一二三四五六'[weekday];
+    count.parentElement.style.setProperty('--done', (scheduled.length ? done / scheduled.length : 0) * 100 + '%');
+    const [year, month, number] = date.split('-');
+    const prefix = year === today.slice(0, 4) ? '' : year + ' 年 ';
+    document.querySelector('[data-day-label]').textContent = prefix + Number(month) + ' 月 ' + Number(number) + ' 日  周' + '日一二三四五六'[weekday];
     document.querySelector('[data-day-title]').textContent = date === today ? '今日任务' : '当日任务';
     document.querySelector('[data-go-today]').hidden = date === today;
+    previous.disabled = date <= day.min;
+    next.disabled = date >= day.max;
+    const current = document.activeElement;
+    const focusedId = dayList.contains(current) && current.closest('li')?.dataset.taskId;
     dayList.replaceChildren(...scheduled.map(taskRow));
+    if (focusedId) {
+      const row = [...dayList.children].find(item => item.dataset.taskId === focusedId);
+      row?.querySelector(current.tagName)?.focus({ preventScroll: true });
+    }
+    renderOverdue();
     choices.replaceChildren();
     week?.querySelectorAll('[data-task]').forEach(addChoice);
     picker.hidden = !choices.children.length;
@@ -215,21 +345,24 @@
   }
 
   function refresh() {
+    readError = '';
     try {
       data = store.read();
     } catch (error) {
-      taskMessage.textContent = error.message;
-      document.querySelector('[data-log-message]').textContent = error.message;
-      return;
+      readError = error.message;
     }
+    const studyUnavailable = !!readError;
+    document.querySelector('[data-log-message]').textContent = readError;
     try {
       papers = library.read();
     } catch (error) {
-      taskMessage.textContent = error.message;
+      readError ||= error.message;
     }
+    if (readError) taskMessage.textContent = readError;
+    downloadWeek.disabled = !!readError;
     renderDay();
     renderReading();
-    renderLogs();
+    if (!studyUnavailable) window.studyLogList(data.logs, papers);
   }
 
   addForm.addEventListener('submit', async event => {
@@ -245,18 +378,30 @@
     if (saved && input.value.trim() === text) input.value = '';
     input.focus();
   });
-  day.addEventListener('change', () => {
-    if (!day.value || !day.validity.valid) day.value = lastDate;
+  function visitDate(value) {
+    taskMessage.textContent = readError;
+    day.value = value;
     renderDay();
-  });
-  document.querySelector('[data-go-today]').addEventListener('click', () => {
-    day.value = today;
-    renderDay();
-  });
-  document.querySelector('[data-week-download]').addEventListener('click', () => {
+  }
+  day.addEventListener('change', () => visitDate(day.value));
+  previous.addEventListener('click', () => visitDate(dayOffset(lastDate || today, -1)));
+  next.addEventListener('click', () => visitDate(dayOffset(lastDate || today, 1)));
+  document.querySelector('[data-go-today]').addEventListener('click', () => visitDate(today));
+  downloadWeek.addEventListener('click', () => {
     store.download('一周回顾-' + rangeStart + '.md', recap.join('\n'));
   });
-  search.addEventListener('input', renderLogs);
+  document.querySelector('[data-week-review]').addEventListener('click', () => {
+    const link = document.querySelector('[data-visit-week]');
+    const week = document.getElementById(link.dataset.weekId);
+    if (!week) return;
+    week.querySelector('[data-review-box]').open = true;
+    window.addEventListener('hashchange', () => {
+      const review = week.querySelector('[data-review]');
+      review.focus();
+      review.scrollIntoView({ block: 'center' });
+    }, { once: true });
+    link.click();
+  });
   document.querySelector('[data-visit-week]').addEventListener('click', event => {
     const select = plan.querySelector('[data-window-select]');
     const id = event.currentTarget.dataset.weekId;
@@ -272,9 +417,6 @@
   plan.addEventListener('input', event => { if (event.target.hasAttribute('data-review')) renderDay(); });
   window.addEventListener('storage', event => {
     if (event.key === store.key || event.key === library.key || event.key === null) refresh();
-    else if (event.key.startsWith(store.draftPrefix + 'log:')) {
-      store.showDrafts(document.querySelector('[data-drafts="log"]'), addLog.href);
-    }
   });
   function refreshDate() {
     const now = shanghaiDate();
@@ -284,6 +426,7 @@
     renderDay();
   }
   window.addEventListener('focus', refreshDate);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDate(); });
   window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
   window.setInterval(refreshDate, 60000);
   refresh();

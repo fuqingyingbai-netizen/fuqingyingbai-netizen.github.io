@@ -41,7 +41,7 @@
           typeof paper.next !== 'string' || paper.next.length > 4000 ||
           !paper.title.trim() || (paper.source && !parseSource(paper.source)) ||
           typeof paper.updated !== 'string' || !Number.isFinite(Date.parse(paper.updated)) ||
-          typeof paper.finished !== 'string' || (paper.finished && !/^\d{4}-\d{2}-\d{2}$/.test(paper.finished))) {
+          typeof paper.finished !== 'string' || (paper.finished && !window.studyRecords.isDate(paper.finished))) {
         throw new Error('Invalid paper');
       }
       ids.add(paper.id);
@@ -62,8 +62,15 @@
       const latest = readLibrary();
       const next = change(latest);
       if (next !== latest) {
+        const raw = JSON.stringify({ version: 1, papers: next });
+        // A malformed draft must never make the entire saved library unreadable.
         try {
-          localStorage.setItem(storageKey, JSON.stringify({ version: 1, papers: next }));
+          parseLibrary(raw);
+        } catch {
+          throw new Error('无法保存这篇文献，请检查日期和各项内容长度。原文献库已保留。');
+        }
+        try {
+          localStorage.setItem(storageKey, raw);
         } catch {
           throw new Error('浏览器未能保存。请检查可用空间和本地存储设置后重试。');
         }
@@ -86,15 +93,25 @@
     });
   }
 
-  function download(name, body, type) {
-    const url = URL.createObjectURL(new Blob([body], { type }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  function markdown(paper) {
+    const { title, citation, tags, status, position, source, finished, summary, thoughts } = paper;
+    const lines = ['# ' + title, '', '- 阅读状态：' + labels[status]];
+    if (citation) lines.push('- 作者与年份：' + citation);
+    if (tags) lines.push('- 标签：' + tags);
+    if (source) {
+      const url = parseSource(source);
+      lines.push('- 原文：' + (url ? '<' + url.href + '>' : source));
+    }
+    if (position) lines.push('- 上次读到：' + position);
+    if (finished) lines.push('- 读完于：' + finished);
+    for (const [label, content] of [['内容总结', summary], ['我的思考', thoughts]]) {
+      if (content) lines.push('', '## ' + label, '', content);
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  function tagsOf(paper) {
+    return [...new Set(paper.tags.split(/[,，、;；\n]/).map(tag => tag.trim()).filter(Boolean))];
   }
 
   function initLibrary(view) {
@@ -106,8 +123,75 @@
     const emptyMessage = view.querySelector('[data-literature-empty]');
     const filters = view.querySelectorAll('[data-literature-filter]');
     const fileInput = view.querySelector('[data-literature-file]');
+    const tag = view.querySelector('[data-tag-filter]');
+    const order = view.querySelector('[data-paper-sort]');
+    const more = view.querySelector('[data-paper-more]');
+    const exportPapers = view.querySelector('[data-export-papers]');
+    const comparison = window.studyComparison(view, addLink.href, render, markdown);
+    const size = 24;
     let papers = [];
+    let index = new Map();
+    let results = [];
+    let limit = size;
     let filter = 'all';
+
+    function buildIndex() {
+      const options = new Map();
+      const selected = tag.value;
+      index = new Map();
+      for (const paper of papers) {
+        const tags = tagsOf(paper);
+        for (const label of tags) options.set(label.toLowerCase(), label);
+        index.set(paper.id, {
+          tags,
+          text: [...fields.map(name => paper[name]), labels[paper.status], paper.finished].join('\n').toLowerCase()
+        });
+      }
+      tag.replaceChildren(new Option('全部标签', ''));
+      for (const [id, label] of [...options].sort((a, b) => a[1].localeCompare(b[1], 'zh-CN'))) {
+        tag.add(new Option(label, id));
+      }
+      if (options.has(selected)) tag.value = selected;
+      tag.hidden = !options.size;
+    }
+
+    function paperCard(paper) {
+      const item = document.createElement('li');
+      const link = comparison.cardFor(paper);
+      link.dataset.paperId = paper.id;
+      link.dataset.state = paper.status;
+      function part(name, text, className) {
+        const node = document.createElement(name);
+        if (className) node.className = className;
+        node.textContent = text;
+        link.append(node);
+      }
+      const position = paper.status === 'finished' ? paper.finished : paper.position;
+      part('span', [labels[paper.status], position].filter(Boolean).join(' · '), 'paper-state');
+      part('strong', (paper.starred ? '★ ' : '') + paper.title);
+      if (paper.citation) part('small', paper.citation);
+      if (paper.thoughts || paper.summary) part('span', (paper.thoughts || paper.summary).slice(0, 180), 'paper-snippet');
+      const tags = index.get(paper.id).tags;
+      if (tags.length) {
+        const row = document.createElement('span');
+        row.className = 'paper-tags';
+        for (const label of tags.slice(0, 4)) {
+          const badge = document.createElement('span');
+          badge.textContent = label;
+          row.append(badge);
+        }
+        link.append(row);
+      }
+      item.append(link);
+      return item;
+    }
+
+    function showPage() {
+      const start = list.childElementCount;
+      list.append(...results.slice(start, limit).map(paperCard));
+      more.hidden = results.length <= limit;
+      more.textContent = '显示更多 · 还有 ' + Math.max(0, results.length - limit) + ' 篇';
+    }
 
     function render() {
       for (const button of filters) {
@@ -116,44 +200,42 @@
         button.querySelector('span').textContent = status === 'all' ? papers.length : papers.filter(paper => paper.status === status).length;
       }
       const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      const results = papers.filter(paper => {
+      results = papers.filter(paper => {
         if (stars.checked && !paper.starred) return false;
         if (filter !== 'all' && paper.status !== filter) return false;
-        const haystack = fields.map(name => paper[name]).join('\n').toLowerCase();
-        return terms.every(term => haystack.includes(term));
-      }).sort((a, b) => Date.parse(b.updated) - Date.parse(a.updated));
+        const item = index.get(paper.id);
+        if (tag.value && !item.tags.some(label => label.toLowerCase() === tag.value)) return false;
+        return terms.every(term => item.text.includes(term));
+      }).sort((a, b) => {
+        if (order.value === 'title') return a.title.localeCompare(b.title, 'zh-CN', { numeric: true });
+        if (order.value === 'finished' && a.finished !== b.finished) return b.finished.localeCompare(a.finished);
+        return Date.parse(b.updated) - Date.parse(a.updated);
+      });
       const focused = list.contains(document.activeElement) ? document.activeElement.dataset.paperId : null;
-      let nextFocus;
       list.replaceChildren();
-      for (const paper of results) {
-        const item = document.createElement('li');
-        const link = document.createElement('a');
-        const title = document.createElement('strong');
-        const meta = document.createElement('span');
-        const url = new URL(addLink.href);
-        url.searchParams.set('id', paper.id);
-        link.href = url.href;
-        link.target = addLink.target;
-        link.rel = addLink.rel;
-        link.dataset.paperId = paper.id;
-        if (focused === paper.id) nextFocus = link;
-        title.textContent = (paper.starred ? '★ ' : '') + paper.title;
-        meta.textContent = [labels[paper.status], paper.citation, paper.tags, paper.position].filter(Boolean).join(' · ');
-        link.append(title, meta);
-        item.append(link);
-        list.append(item);
-      }
+      comparison.sync(papers);
+      showPage();
+      comparison.showSelection();
+      const filtered = filter !== 'all' || terms.length || stars.checked || tag.value;
+      view.querySelector('.shelf-results').hidden = !filtered;
+      view.querySelector('[data-result-count]').textContent = '符合条件的文献有 ' + results.length + ' 篇';
+      exportPapers.hidden = !results.length;
+      exportPapers.textContent = filtered ? '导出筛选结果（' + results.length + ' 篇）' : '导出笔记合集';
       emptyMessage.hidden = results.length > 0;
       emptyMessage.textContent = papers.length
         ? '没有符合当前筛选条件的文献。'
         : '还没有文献。点「记一篇」添加第一篇。';
-      if (focused) (nextFocus || search).focus({ preventScroll: true });
+      if (focused) {
+        const match = [...list.querySelectorAll('[data-paper-id]')].find(link => link.dataset.paperId === focused);
+        (match || search).focus({ preventScroll: true });
+      }
     }
 
     function refresh() {
       window.studyRecords.showDrafts(view.querySelector('[data-drafts]'), addLink.href);
       try {
         papers = readLibrary();
+        buildIndex();
         if (message.textContent === storageMessage) message.textContent = '';
       } catch (error) {
         message.textContent = error.message;
@@ -161,23 +243,49 @@
       render();
     }
 
-    stars.addEventListener('change', render);
-    search.addEventListener('input', render);
+    function filterChanged() {
+      limit = size;
+      render();
+    }
+    function resetFilters() {
+      filter = 'all';
+      stars.checked = false;
+      search.value = tag.value = '';
+      filterChanged();
+    }
+    view.querySelector('[data-reset-filters]').addEventListener('click', () => { resetFilters(); search.focus(); });
+    more.addEventListener('click', () => {
+      const start = list.childElementCount;
+      limit += size;
+      showPage();
+      comparison.showSelection();
+      list.children[start]?.firstElementChild.focus();
+    });
+    exportPapers.addEventListener('click', () => {
+      refresh();
+      if (!results.length || message.textContent === storageMessage) return;
+      window.studyRecords.download('文献笔记合集-' + window.careerCalendar.shanghaiDate() + '.md',
+        results.map(markdown).join('\n---\n\n'));
+      message.textContent = '已导出 ' + results.length + ' 篇已保存的笔记。';
+    });
+    for (const control of [stars, tag, order]) control.addEventListener('change', filterChanged);
+    search.addEventListener('input', filterChanged);
     for (const button of filters) {
       button.addEventListener('click', () => {
         filter = button.dataset.literatureFilter;
-        render();
+        filterChanged();
       });
     }
 
     view.querySelector('[data-literature-backup]').addEventListener('click', () => {
       refresh();
+      if (message.textContent === storageMessage) return;
       if (!papers.length) {
         if (message.textContent !== storageMessage) message.textContent = '文献库为空。';
         return;
       }
       const date = window.careerCalendar.shanghaiDate();
-      download('文献备份-' + date + '.json', JSON.stringify({ version: 1, papers }), 'application/json');
+      window.studyRecords.download('文献备份-' + date + '.json', JSON.stringify({ version: 1, papers }));
       message.textContent = '已下载 ' + papers.length + ' 篇文献的备份。';
     });
     view.querySelector('[data-literature-import]').addEventListener('click', () => fileInput.click());
@@ -211,12 +319,10 @@
         });
         message.textContent = '已导入 ' + added + ' 篇，跳过 ' + (imported.length - added) + ' 篇重复文献。';
         if (added) {
-          filter = 'all';
-          stars.checked = false;
-          search.value = '';
+          buildIndex();
+          resetFilters();
           window.dispatchEvent(new Event('library-imported'));
         }
-        render();
       } catch (error) {
         message.textContent = error.message;
       }
@@ -240,7 +346,12 @@
     const back = view.querySelector('[data-literature-close]');
     const drafts = window.studyRecords.draftSession('paper', form, message);
     const star = form.elements.namedItem('starred');
-    let id = new URLSearchParams(location.search).get('id');
+    const status = form.elements.namedItem('status');
+    const finishDate = form.elements.namedItem('finished');
+    const journal = view.querySelector('[data-paper-journal]');
+    const newLog = view.querySelector('[data-new-linked-log]');
+    const logPath = newLog.href;
+    let id = window.studyRecords.editorId();
     let selected = null;
     let baseline;
     let writing = false;
@@ -248,29 +359,58 @@
 
     function readDraft() {
       const draft = Object.fromEntries(fields.map(name => [name, form.elements.namedItem(name).value.trim()]));
-      return { ...draft, starred: star.checked };
+      return { ...draft, starred: star.checked, finished: status.value === 'finished' ? finishDate.value : '' };
     }
 
     function signature(data) {
-      return JSON.stringify([...fields.map(name => data[name]), data.starred]);
+      return JSON.stringify([...fields.map(name => data[name]), data.starred, data.finished]);
     }
 
     function updateDirty() {
       dirty = signature(readDraft()) !== baseline;
     }
 
+    function showProgress() {
+      const done = status.value === 'finished';
+      view.querySelector('[data-position]').hidden = done;
+      view.querySelector('[data-finish-date]').hidden = !done;
+      finishDate.disabled = !done;
+      if (done && !finishDate.value) finishDate.value = window.careerCalendar.shanghaiDate();
+    }
+
+    function showLogs() {
+      journal.hidden = !selected;
+      if (!selected) return;
+      newLog.href = logPath + '#paper=' + encodeURIComponent(selected.id);
+      const list = journal.querySelector('[data-paper-logs]');
+      list.replaceChildren();
+      try {
+        const entries = window.studyRecords.read().logs.filter(log => log.paperId === selected.id);
+        for (const log of entries.sort((a, b) => b.date.localeCompare(a.date))) {
+          const link = document.createElement('a');
+          link.href = window.studyRecords.editorUrl(logPath, log.id);
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.textContent = log.date + ' · ' + log.title;
+          list.append(link);
+        }
+      } catch {
+        list.textContent = '暂时无法读取关联日志，仍可编辑这篇笔记。';
+      }
+    }
+
     function showSavedDetails() {
       const row = view.querySelector('[data-literature-source]');
       const link = row.querySelector('a');
       const source = parseSource(selected?.source);
-      row.hidden = !source && !selected?.finished;
+      row.hidden = !source;
       link.hidden = !source;
       if (source) link.href = source.href;
       else link.removeAttribute('href');
-      row.querySelector('[data-literature-finished]').textContent = selected?.finished ? '读完于 ' + selected.finished : '';
       heading.textContent = selected ? '文献笔记' : '记录文献';
-      exportButton.hidden = !selected;
+      exportButton.hidden = false;
       deleteButton.hidden = !selected;
+      showLogs();
     }
 
     function ensureCurrent(latest) {
@@ -297,12 +437,17 @@
           if (paper) input.value = paper[name];
         }
         star.checked = paper?.starred === true;
+        finishDate.value = paper?.finished || '';
+        showProgress();
         baseline = signature(readDraft());
         showSavedDetails();
         form.hidden = false;
         save.hidden = false;
         message.textContent = '';
-        if (drafts.restore(paper)) updateDirty();
+        if (drafts.restore(paper)) {
+          showProgress();
+          updateDirty();
+        }
       } catch (error) {
         form.hidden = true;
         save.hidden = true;
@@ -310,7 +455,8 @@
       }
     }
 
-    form.addEventListener('input', () => {
+    form.addEventListener('input', event => {
+      if (event.target === status) showProgress();
       form.elements.namedItem('title').setCustomValidity('');
       form.elements.namedItem('source').setCustomValidity('');
       message.textContent = '';
@@ -332,7 +478,7 @@
         return;
       }
       const paperId = selected?.id || (crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16)).join('-'));
-      const finished = draft.status === 'finished' ? selected?.finished || window.careerCalendar.shanghaiDate() : '';
+      const finished = draft.status === 'finished' ? draft.finished || window.careerCalendar.shanghaiDate() : '';
       // Keep older notes and backups compatible after retiring the next-step field.
       const saved = { id: paperId, ...draft, next: selected?.next ?? '', finished, updated: new Date().toISOString() };
       const key = sourceKey(saved);
@@ -346,14 +492,13 @@
           return [...latest.filter(paper => paper.id !== paperId), saved];
         });
         selected = saved;
+        if (finished && !finishDate.value) finishDate.value = finished;
         baseline = signature(saved);
         updateDirty();
         drafts.saved(saved);
         if (id === null) {
           id = paperId;
-          const url = new URL(location.href);
-          url.searchParams.set('id', id);
-          history.replaceState(history.state, '', url.href);
+          history.replaceState(history.state, '', window.studyRecords.editorUrl(location.pathname, id));
         }
         showSavedDetails();
         if (dirty) drafts.changed(true);
@@ -382,24 +527,16 @@
     });
 
     exportButton.addEventListener('click', () => {
-      if (!selected) return;
-      if (dirty) {
-        message.textContent = '请保存修改后再导出。';
-        return;
-      }
-      const { title, citation, tags, status, position, source, finished, summary, thoughts } = selected;
-      const lines = ['# ' + title, '', '- 阅读状态：' + labels[status]];
-      if (citation) lines.push('- 作者与年份：' + citation);
-      if (tags) lines.push('- 标签：' + tags);
-      if (source) lines.push('- 原文：<' + parseSource(source).href + '>');
-      if (position) lines.push('- 上次读到：' + position);
-      if (finished) lines.push('- 读完于：' + finished);
-      for (const [label, content] of [['内容总结', summary], ['我的思考', thoughts]]) {
-        if (content) lines.push('', '## ' + label, '', content);
-      }
-      download('文献笔记.md', lines.join('\n') + '\n', 'text/markdown;charset=utf-8');
-      message.textContent = '已导出文献笔记。';
+      const current = readDraft();
+      const draft = dirty || !selected;
+      current.title ||= '未命名文献';
+      window.studyRecords.download(draft ? '文献笔记-草稿.md' : '文献笔记.md', markdown(current));
+      message.textContent = draft ? '已导出当前草稿，文献库没有变动。' : '已导出文献笔记。';
     });
+    window.addEventListener('storage', event => {
+      if (event.key === window.studyRecords.key || event.key === null) showLogs();
+    });
+    window.addEventListener('pageshow', event => { if (event.persisted) showLogs(); });
     watchLibrary(refresh);
     refresh();
   }

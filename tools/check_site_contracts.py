@@ -1,6 +1,7 @@
 """Check generated search targets and comment modes after a Jekyll build."""
 import argparse
 import json
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -36,7 +37,34 @@ class Page(HTMLParser):
             self.dependencies.append(values["href"])
 
 
+def check_study_cache(site: Path):
+    manifest = json.loads((site / "career-window.webmanifest").read_text(encoding="utf-8"))
+    scope = "/career/window/"
+    assert manifest["id"] == manifest["start_url"] == manifest["scope"] == scope
+    assert manifest["display"] == "standalone"
+    shortcuts = {item["url"] for item in manifest["shortcuts"]}
+    assert shortcuts == {scope + "#" + name for name in ("compact", "weekly-plan", "literature", "journal")}
+    config = (site / "assets/js/data/swconf.js").read_text(encoding="utf-8")
+    assert "resources:" in config, "Missing service worker install list"
+    resources = re.findall(r"'([^']+)'", config.split("resources:", 1)[1].split("]", 1)[0])
+    assert len(set(resources)) == len(resources), "Duplicate install URLs prevent offline setup"
+    assert all(icon["src"] in resources for icon in manifest["icons"])
+    for path in resources:
+        url = urlsplit(path)
+        assert not url.netloc and not url.scheme, f"Unexpected remote cache entry: {path}"
+        target = site / unquote(url.path).lstrip("/")
+        if url.path.endswith("/"):
+            target = target / "index.html"
+        assert target.is_file(), f"Missing offline resource: {path}"
+    for route in [scope, scope + "literature/", scope + "journal/"]:
+        page = Page((site / route.lstrip("/") / "index.html").read_text(encoding="utf-8"))
+        assert page.meta.get("robots") == ["noindex"]
+        required = {route, *page.dependencies}
+        assert not required.difference(resources), f"Missing offline URLs: {required.difference(resources)}"
+
+
 def check(site: Path, waline: bool | None):
+    check_study_cache(site)
     home = Page((site / "index.html").read_text(encoding="utf-8"))
     summaries = []
     for route in ["", "about", "projects", "notes", "resources", "career", "categories", "tags", "archives"]:

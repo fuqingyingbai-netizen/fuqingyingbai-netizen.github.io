@@ -12,6 +12,11 @@
   let currentUrl;
   let request = 0;
 
+  const width = document.querySelector('[data-pdf-width]');
+  width.addEventListener('input', () => {
+    workspace.style.setProperty('--paper-width', width.value + '%');
+  });
+
   function closePdf() {
     request++;
     frame.remove();
@@ -36,9 +41,12 @@
       if (!head.includes('%PDF-')) throw new Error();
       closePdf();
       currentUrl = URL.createObjectURL(pdf.slice(0, pdf.size, 'application/pdf'));
-      frame.src = currentUrl;
+      const position = field('position').value.trim();
+      const match = position.match(/^(?:第\s*)?(\d{1,5})\s*页|^p\.?\s*(\d{1,5})\b/i);
+      const page = Number(match?.[1] || match?.[2]);
+      frame.src = currentUrl + (page ? '#page=' + page : '');
       preview.append(frame);
-      tab.href = currentUrl;
+      tab.href = frame.src;
       preview.hidden = false;
       workspace.classList.add('with-pdf');
       open.textContent = '更换 PDF';

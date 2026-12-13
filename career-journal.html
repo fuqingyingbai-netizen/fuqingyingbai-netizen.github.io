@@ -12,22 +12,19 @@ sitemap: false
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#245d65">
   <title>科研日志 · {{ site.title | escape }}</title>
-  <link rel="icon" href="{{ '/assets/img/plan-window.svg' | relative_url }}" type="image/svg+xml">
-  <link rel="stylesheet" href="{{ '/assets/css/career-window.css' | relative_url }}?v=6">
-  <link rel="stylesheet" href="{{ '/assets/css/literature.css' | relative_url }}?v=3">
-  <script defer src="{{ '/assets/js/career.js' | relative_url }}?v=20261130"></script>
-  <script defer src="{{ '/assets/js/career-window.js' | relative_url }}?v=6"></script>
-  <script defer src="{{ '/assets/js/study-records.js' | relative_url }}?v=1"></script>
-  <script defer src="{{ '/assets/js/literature.js' | relative_url }}?v=3"></script>
-  <script defer src="{{ '/assets/js/research-journal.js' | relative_url }}?v=1"></script>
+  {% include study-head.html view="journal" %}
 </head>
 <body>
   <main class="literature-editor">
     <header class="literature-editor-heading">
-      <div><a href="{{ '/career/window/' | relative_url }}#journal" data-back>返回日志列表</a><h1>科研日志</h1></div>
+      <div>
+        <a href="{{ '/career/window/' | relative_url }}#journal" data-back>← 返回日志列表</a>
+        <button type="button" data-editor-focus hidden></button>
+        <h1>科研日志</h1>
+      </div>
       <div class="literature-actions">
         <button type="button" data-discard-draft hidden>放弃草稿</button>
-        <button type="submit" class="literature-primary" form="log-form" data-save-log hidden>保存日志</button>
+        <button type="submit" class="literature-primary" form="log-form" data-save-log title="Ctrl / ⌘ + S" hidden>保存日志</button>
       </div>
       <p class="literature-message" role="status" data-message></p>
     </header>
@@ -47,9 +44,9 @@ sitemap: false
         </div>
       </details>
       <div class="literature-notes">
-        <label>过程与结果<textarea name="results" rows="8" maxlength="12000" placeholder="做了什么？观察到哪些现象和数据？"></textarea></label>
-        <label>问题与排查<textarea name="issues" rows="6" maxlength="12000" placeholder="如何复现、定位和验证？"></textarea></label>
-        <label>我的思考<textarea name="thoughts" rows="6" maxlength="12000" placeholder="有哪些解释或新想法？"></textarea></label>
+        {% include writing-field.html name="results" label="过程与结果" rows="8" placeholder="做了什么？观察到哪些现象和数据？" outline="实验步骤|对照条件|结果与指标|初步结论" %}
+        {% include writing-field.html name="issues" label="问题与排查" rows="6" placeholder="如何复现、定位和验证？" outline="现象|复现条件|排查过程|验证结果" %}
+        {% include writing-field.html name="thoughts" label="我的思考" rows="6" placeholder="有哪些解释或新想法？" %}
       </div>
       <div class="literature-actions literature-editor-actions">
         <button type="button" data-export-log>导出 Markdown</button>

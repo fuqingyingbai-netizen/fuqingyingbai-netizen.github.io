@@ -1,3 +1,7 @@
+- title: 从 AI 应用走向机器人软件
+  text: 我为什么选择从机械臂仿真入手，怎样安排 ROS 2 和控制基础的学习。
+  url: /posts/生涯规划-转向机器人软件与学习控制/
+  label: 阅读方向选择随笔
 - title: 理解智能体编排
   text: 从状态、节点和条件边开始，看 LangGraph 怎样组织问数流程。
   url: /posts/LangGraph学习笔记-用问数工作流理解图式智能体/

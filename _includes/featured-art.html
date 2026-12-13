@@ -1,0 +1,51 @@
+<figure class="project-preview" data-project="{{ include.project.repo | escape }}" aria-hidden="true">
+  <svg viewBox="0 0 320 140" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+    <g stroke-width="1" opacity=".2">
+      <circle cx="161" cy="70" r="84"/><circle cx="161" cy="70" r="95" stroke-dasharray="2 5"/>
+      <path d="M33 47h14m-7-7v14m227 43h14m-7-7v14M16 112h40m212-84h31"/>
+    </g>
+    {% case include.project.repo %}
+    {% when 'resume-evaluator-agent' %}
+      <g transform="rotate(-9 140 72)">
+        <rect x="100" y="24" width="85" height="99" rx="9" fill="currentColor" stroke="none" opacity=".14"/>
+        <rect x="94" y="18" width="85" height="99" rx="9" fill="#fffefa"/>
+        <circle cx="116" cy="42" r="13" fill="var(--wash)" stroke="none"/>
+        <circle cx="116" cy="39" r="4.5" fill="currentColor" stroke="none"/>
+        <path d="M109 49q7-10 14 0" fill="currentColor"/>
+        <path d="M138 38h24m-24 9h17m-46 19h53m-53 10h43m-43 16h31m-31 10h18" stroke-width="3"/>
+      </g>
+      <g transform="rotate(7 191 70)">
+        <path d="m211 92 22 21" stroke-width="12"/>
+        <circle cx="190" cy="70" r="33" fill="currentColor"/>
+        <circle cx="190" cy="70" r="27.5" fill="#fbfffe"/>
+        <path d="m176 71 9 9 19-20" stroke-width="6"/>
+        <path d="m231 56 9-4m-14-9 6-9" stroke="#d69942" stroke-width="3"/>
+      </g>
+    {% when 'dify-apps' %}
+      <path d="M71 70h84m0 0h23c15 0 11-36 25-36h46m-94 36h23c15 0 11 36 25 36h46" stroke-width="3"/>
+      <path d="M67 71V31h88m0 37v39h92" opacity=".4" stroke-dasharray="2 5"/>
+      <rect x="45" y="50" width="48" height="40" rx="11" fill="white"/>
+      <path d="M60 63h18m-18 8h18m-18 8h11" stroke-width="3"/>
+      <rect x="125" y="40" width="60" height="60" rx="17" fill="currentColor"/>
+      <path d="M154 48c2 14 7 19 19 21-12 2-17 7-19 20-2-13-7-18-19-20 12-2 17-7 19-21Z" fill="#fdfbf5" stroke="none"/>
+      <circle cx="169" cy="55" r="4" fill="#f4c87c" stroke="none"/>
+      <rect x="224" y="16" width="46" height="36" rx="10" fill="white"/>
+      <path d="m238 33 6 6 12-12" stroke-width="3.5"/>
+      <rect x="224" y="88" width="46" height="36" rx="10" fill="white"/>
+      <path d="M236 99h22v12h-10l-6 5v-5h-6Z" fill="var(--wash)"/>
+      <circle cx="109" cy="70" r="4" fill="#f4c87c"/>
+    {% when 'shopkeeper-agent' %}
+      <rect x="102" y="30" width="137" height="91" rx="10" fill="currentColor" stroke="none" opacity=".15"/>
+      <rect x="97" y="23" width="137" height="91" rx="10" fill="#fffefa"/>
+      <path d="M97 43h137" stroke-width="1.5"/>
+      <path d="M112 33h1m8 0h1m8 0h1" stroke-width="4"/>
+      <path d="M123 98V84h14v14m12 0V72h14v26m12 0V79h14v19m12 0V60h14v38" fill="#f1c27e" stroke-width="1.7"/>
+      <path d="M115 98h107M124 77l31-18 25 7 32-16" stroke-width="2.7"/>
+      <circle cx="154" cy="59" r="3" fill="#fffefa"/><circle cx="180" cy="66" r="3" fill="#fffefa"/>
+      <path d="M66 47h38a9 9 0 0 1 9 9v18a9 9 0 0 1-9 9H89L78 94V83H66a9 9 0 0 1-9-9V56a9 9 0 0 1 9-9Z" fill="currentColor"/>
+      <path d="M73 65h1m10 0h1m10 0h1" stroke="white" stroke-width="5"/>
+    {% else %}
+      <path d="m120 50-23 20 23 20m79-40 23 20-23 20m-50 12 20-64" stroke-width="7"/>
+    {% endcase %}
+  </svg>
+</figure>

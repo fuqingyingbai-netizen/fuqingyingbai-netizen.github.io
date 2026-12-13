@@ -76,6 +76,19 @@ async function downloaded(download) {
     assert.deepEqual(await visibleIds(), expected);
     await projects.goto(shared, { waitUntil: 'networkidle' });
     assert.deepEqual(await visibleIds(), expected);
+    await projects.evaluate(() => {
+      history.replaceState(null, '', location.search + '&unrelated=private#old');
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async url => { window.testSharedUrl = url; } }
+      });
+    });
+    await form.locator('[data-copy-projects]').click();
+    await form.locator('[data-copy-hint]').filter({ hasText: '已复制链接' }).waitFor();
+    assert.equal(await projects.evaluate(() => window.testSharedUrl), shared, 'Only project filters are shared');
+    await projects.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('denied'); }; });
+    await form.locator('[data-copy-projects]').click();
+    await form.locator('[data-copy-hint]').filter({ hasText: shared }).waitFor();
     const learningTag = meta.projects.filter(p => p.group === 'learning').flatMap(p => p.tags).find(t => !meta.projects.some(p => p.group === 'personal' && p.tags.includes(t)));
     await form.locator('[name=tag]').selectOption(learningTag);
     assert.equal(await projects.locator('.project-card:visible').count(), 0);
@@ -165,6 +178,16 @@ async function downloaded(download) {
     await windowPage.locator('[data-add-task] button').click();
     await windowPage.locator('[data-day-list] input').check();
     await windowPage.waitForFunction(() => document.querySelector('[data-day-count]').textContent === '1 / 1');
+    await windowPage.locator('[data-day-list] button').click();
+    await windowPage.locator('[data-task-editor] textarea').fill('修改后的临时测试记录');
+    await windowPage.locator('[data-task-editor] button[type=submit]').click();
+    await windowPage.locator('[data-day-list]').getByText('修改后的临时测试记录').waitFor();
+    await windowPage.locator('[data-focus] summary').click();
+    await windowPage.locator('[data-focus-form] button[type=submit]').click();
+    await windowPage.locator('[data-focus-pause]').click();
+    await windowPage.locator('[data-focus-pause]').filter({hasText: '继续'}).waitFor();
+    await windowPage.reload();
+    await windowPage.locator('[data-focus-pause]').filter({hasText: '继续'}).waitFor();
     const legacy = {
       id: 'legacy', title: '文献兼容性测试', citation: '', tags: '', source: '', position: '',
       summary: '已有总结', thoughts: '', next: '历史内容', status: 'reading', finished: '', updated: '2026-11-29T00:00:00Z'
@@ -175,23 +198,59 @@ async function downloaded(download) {
     }, { libraryKey, legacy });
     const editor = await desk.newPage();
     await editor.goto(base + '/career/window/literature/?id=legacy');
+    assert.equal(new URL(editor.url()).search, '');
+    assert.equal(new URL(editor.url()).hash, '#id=legacy');
+    await editor.locator('[data-editor-focus]').filter({ hasText: '继续' }).click();
+    await windowPage.locator('[data-focus-pause]').filter({ hasText: '暂停' }).waitFor();
+    await editor.locator('select[name=status]').selectOption('finished');
+    await editor.locator('[data-expand-field]').last().click();
+    assert(!await editor.locator('textarea[name=summary]').isVisible());
     await editor.locator('textarea[name=thoughts]').fill('本地草稿');
+    await editor.locator('.writing-next').click();
+    assert.equal(await editor.locator('textarea[name=summary]').inputValue(), legacy.summary);
+    assert(await editor.locator('[data-literature-markdown]').isVisible());
+    assert(await editor.locator('[data-literature-delete]').isHidden());
+    await editor.locator('.writing-next').click();
+    assert.equal(await editor.locator('textarea[name=thoughts]').inputValue(), '本地草稿');
     await editor.getByText('草稿已自动保存', { exact: true }).waitFor();
     await editor.reload();
     await editor.getByText('已恢复本地草稿', { exact: true }).waitFor();
     assert.equal(await editor.locator('textarea[name=thoughts]').inputValue(), '本地草稿');
-    await editor.locator('[data-literature-save]').click();
+    await editor.keyboard.press('Control+s');
     await editor.getByText('已保存到当前浏览器。', { exact: true }).waitFor();
     const savedPaper = await editor.evaluate(key => JSON.parse(localStorage.getItem(key)).papers[0], libraryKey);
     assert.equal(savedPaper.next, legacy.next);
     assert.equal(savedPaper.summary, legacy.summary);
     assert.equal(savedPaper.thoughts, '本地草稿');
+    const journal = await desk.newPage();
+    await journal.goto(await editor.locator('[data-new-linked-log]').getAttribute('href'));
+    await journal.locator('[data-editor-focus]').filter({ hasText: '暂停' }).click();
+    await editor.locator('[data-editor-focus]').filter({ hasText: '继续' }).waitFor();
+    assert.equal(await journal.locator('select[name=paperId]').inputValue(), 'legacy');
+    await journal.locator('[name=title]').fill('关联日志测试');
+    await journal.locator('[data-save-log]').click();
+    await editor.locator('[data-paper-logs] a').filter({hasText: '关联日志测试'}).waitFor();
+    await windowPage.locator('.desk-summary summary').click();
+    const related = windowPage.locator('[data-week-summary] a');
+    await related.filter({ hasText: '关联日志测试' }).waitFor();
+    assert.equal(await related.filter({ hasText: legacy.title }).getAttribute('href'), editor.url());
+    assert.equal(await related.filter({ hasText: '关联日志测试' }).getAttribute('href'), journal.url());
     await windowPage.locator('.desk-backup summary').click();
     const bundleWait = windowPage.waitForEvent('download');
     await windowPage.locator('[data-desk-download]').click();
     const bundle = JSON.parse(await downloaded(await bundleWait));
     assert.equal(bundle.study.tasks[0].done, true);
+    assert.equal(bundle.study.tasks[0].text, '修改后的临时测试记录');
+    assert.equal(bundle.study.logs[0].paperId, 'legacy');
+    assert.equal(bundle.study.timer, undefined, 'Backups must never start an unfinished timer');
     assert.equal(bundle.library.papers[0].thoughts, '本地草稿');
+    await windowPage.locator('[data-compact-link]').click();
+    await windowPage.locator('[data-window-views]').waitFor({state: 'hidden'});
+    assert.equal(new URL(windowPage.url()).hash, '#compact');
+    assert(await windowPage.locator('[data-day-list]').isVisible());
+    assert(await windowPage.locator('[data-focus-pause]').isVisible());
+    await windowPage.locator('[data-compact-link]').click();
+    await windowPage.locator('[data-window-views]').waitFor();
     await desk.close();
 
     const blocked = await context();
@@ -205,6 +264,11 @@ async function downloaded(download) {
     assert((await limited.locator('[data-save-status]').innerText()).includes('未能保存'));
     const offlineDownload = limited.waitForEvent('download'); await limited.locator('[data-backup]').click();
     assert.equal(JSON.parse(await downloaded(await offlineDownload)).data.completed.length, 1);
+    await limited.goto(base + '/career/window/');
+    assert.equal(await limited.locator('[data-day-count]').textContent(), '0 / 0');
+    await limited.locator('[data-prev-day]').click();
+    await limited.locator('[data-task-message]').filter({ hasText: '读取失败' }).waitFor();
+    assert(await limited.locator('[data-week-download]').isDisabled(), 'Do not export an incomplete week');
     await blocked.close();
     const plain = await context({ javaScriptEnabled: false }), noJS = await plain.newPage();
     await noJS.goto(base + '/projects/', { waitUntil: 'networkidle' });

@@ -22,6 +22,11 @@
       ids.add(item.id);
       return true;
     }
+    function validFocus(item) {
+      return validId(item) && typeof item.taskId === 'string' && item.taskId.length <= 80 &&
+        typeof item.text === 'string' && item.text.length <= 1000;
+    }
+    const timer = data?.timer;
     if (data?.version !== 1 || !Array.isArray(data.tasks) || !Array.isArray(data.logs) ||
         !data.tasks.every(task => validId(task) && typeof task.text === 'string' && task.text.trim() &&
           task.text.length <= 1000 && typeof task.done === 'boolean' &&
@@ -31,13 +36,23 @@
           typeof log.updated === 'string' && Number.isFinite(Date.parse(log.updated)))) {
       throw new Error('无法识别任务或日志数据，请检查备份。');
     }
+    // Earlier v1 records predate focus tracking.
+    if (data.sessions === undefined) data.sessions = [];
+    if (!Array.isArray(data.sessions) || !data.sessions.every(item => validFocus(item) &&
+          Number.isInteger(item.ms) && item.ms > 0 && item.ms <= 180 * 60000) ||
+        (timer != null && !(validFocus(timer) &&
+          Number.isInteger(timer.duration) && timer.duration >= 60000 && timer.duration <= 180 * 60000 &&
+          Number.isInteger(timer.elapsed) && timer.elapsed >= 0 && timer.elapsed < timer.duration &&
+          (timer.since === null || (Number.isSafeInteger(timer.since) && timer.since > 0))))) {
+      throw new Error('无法识别专注记录，请检查备份。');
+    }
     return data;
   }
 
   function read() {
     try {
       const raw = localStorage.getItem(key);
-      return raw === null ? { version: 1, tasks: [], logs: [] } : validate(JSON.parse(raw));
+      return raw === null ? { version: 1, tasks: [], logs: [], sessions: [] } : validate(JSON.parse(raw));
     } catch {
       throw new Error('读取失败，请检查当前浏览器的本地存储。');
     }
@@ -70,10 +85,40 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
-  function editorUrl(path, id) {
-    const url = new URL(path, location.href);
-    if (id !== null) url.searchParams.set('id', id);
+  function journalMarkdown(data) {
+    const lines = ['# ' + (data.title || '科研日志'), '', data.date];
+    for (const [field, label] of Object.entries({
+      paperTitle: '关联文献', objective: '实验目的', setup: '环境与参数',
+      results: '过程与结果', issues: '问题与排查', thoughts: '我的思考'
+    })) {
+      if (data[field]) lines.push('', '## ' + label, '', data[field]);
+    }
+    return lines.join('\n');
+  }
+
+  function setFragment(url, name, value) {
+    const params = new URLSearchParams(url.hash.slice(1));
+    if (value) params.set(name, value);
+    else params.delete(name);
+    url.hash = params.toString();
     return url;
+  }
+
+  // Keep record IDs out of HTTP requests so one cached page works for every note.
+  function editorUrl(path, id, token) {
+    const url = new URL(path, location.href);
+    return setFragment(setFragment(url, 'id', id), 'draft', token);
+  }
+
+  function editorId() {
+    const url = new URL(location.href);
+    const params = new URLSearchParams(url.hash.slice(1));
+    const id = params.get('id') ?? url.searchParams.get('id');
+    if (url.searchParams.has('id')) {
+      url.searchParams.delete('id');
+      history.replaceState(history.state, '', setFragment(url, 'id', id));
+    }
+    return id;
   }
 
   // Each editing session owns a draft. The fragment survives reloads and stays local.
@@ -92,10 +137,8 @@
       input.name, input.type === 'checkbox' ? input.checked : input.value
     ]));
 
-    function changeFragment(fragment) {
-      const url = new URL(location.href);
-      url.hash = fragment;
-      history.replaceState(history.state, '', url);
+    function changeFragment(token) {
+      history.replaceState(history.state, '', setFragment(new URL(location.href), 'draft', token));
     }
 
     function warn(event) {
@@ -105,7 +148,13 @@
 
     function clear() {
       clearTimeout(timer);
-      if (draftKey && lastWrite && localStorage.getItem(draftKey) === lastWrite) localStorage.removeItem(draftKey);
+      try {
+        if (draftKey && lastWrite && localStorage.getItem(draftKey) === lastWrite) localStorage.removeItem(draftKey);
+      } catch {
+        // Storage access may have changed since the last autosave. Never erase
+        // the contents of the editor just because an old draft could not be removed.
+        message.textContent = '暂时无法移除本地草稿，请检查存储权限。';
+      }
       if (draftKey) changeFragment('');
       draftKey = null;
       lastWrite = null;
@@ -122,7 +171,7 @@
         if (!draftKey || localStorage.getItem(draftKey) !== lastWrite) {
           const newToken = crypto.randomUUID();
           draftKey = prefix + newToken;
-          changeFragment('draft=' + newToken);
+          changeFragment(newToken);
         }
         const draft = { id: base?.id ?? null, revision: base?.updated ?? null, fields: values(), time: Date.now() };
         const raw = JSON.stringify(draft);
@@ -132,7 +181,7 @@
         window.removeEventListener('beforeunload', warn);
         message.textContent = '草稿已自动保存';
       } catch {
-        message.textContent = '草稿保存失败，请先复制内容或手动保存。';
+        message.textContent = '草稿保存失败，请先在页底导出 Markdown 或复制内容。';
       }
     }
 
@@ -156,9 +205,7 @@
       draft.revision = null;
       draft.recovered = true;
       localStorage.setItem(draftKey, JSON.stringify(draft));
-      const url = new URL(location.href);
-      url.searchParams.delete('id');
-      history.replaceState(history.state, '', url);
+      history.replaceState(history.state, '', setFragment(new URL(location.href), 'id', null));
       return true;
     }
 
@@ -212,15 +259,18 @@
     try {
       for (const name of Object.keys(localStorage)) {
         if (!name.startsWith(prefix)) continue;
-        const draft = JSON.parse(localStorage.getItem(name));
-        if (draft?.fields && typeof draft.fields.title === 'string') entries.push({ name, draft });
+        try {
+          const draft = JSON.parse(localStorage.getItem(name));
+          if (draft?.fields && typeof draft.fields.title === 'string' && Number.isFinite(draft.time)) {
+            entries.push({ name, draft });
+          }
+        } catch { /* One unreadable draft must not hide the others. */ }
       }
     } catch { return; }
     container.hidden = !entries.length;
     container.replaceChildren();
     for (const { name, draft } of entries.sort((a, b) => b.draft.time - a.draft.time)) {
-      const url = editorUrl(path, draft.id);
-      url.hash = 'draft=' + name.slice(prefix.length);
+      const url = editorUrl(path, draft.id, name.slice(prefix.length));
       const link = document.createElement('a');
       link.href = url.href;
       link.target = '_blank';
@@ -231,5 +281,8 @@
     }
   }
 
-  window.studyRecords = { key, draftPrefix, read, edit, locked, validate, download, editorUrl, draftSession, showDrafts };
+  window.studyRecords = {
+    key, draftPrefix, isDate, read, edit, locked, validate, download, journalMarkdown,
+    editorUrl, editorId, draftSession, showDrafts
+  };
 })();

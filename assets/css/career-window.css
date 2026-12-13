@@ -2,7 +2,7 @@
 :root[data-appearance='dark'] { color-scheme:dark; --bg:#192122; --surface:#222d2e; --text:#e1eae6; --muted:#a1b4af; --accent:#a0d8cf; --tint:#2b3c3b; --line:#354747; --hero:#204c53; --hero-text:#f0faf6; --hero-muted:#b6d4ce; --shadow:none; }
 @media (prefers-color-scheme:dark) { :root:not([data-appearance='light']):not([data-appearance='dark']) { color-scheme:dark; --bg:#192122; --surface:#222d2e; --text:#e1eae6; --muted:#a1b4af; --accent:#a0d8cf; --tint:#2b3c3b; --line:#354747; --hero:#204c53; --hero-text:#f0faf6; --hero-muted:#b6d4ce; --shadow:none; } }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--text); font:14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; -webkit-font-smoothing:antialiased; }
+body { margin:0; background:var(--bg); color:var(--text); font:14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; -webkit-font-smoothing:antialiased; }
 button,select,textarea { font:inherit; }
 button,a,select,input { -webkit-tap-highlight-color:transparent; outline-offset:3px; }
 button { cursor:pointer; }
@@ -81,8 +81,6 @@ textarea { display:block; width:calc(100% - 22px); margin:0 11px 11px; resize:ve
 .window-more-body { position:absolute; z-index:2; right:0; bottom:calc(100% + 6px); width:min(290px,100%); padding:14px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 28px rgb(15 35 30 / 12%); }
 .window-backups { display:flex; flex-wrap:wrap; gap:6px 14px; }
 .window-backups button { padding:2px 0; min-height:30px; border:0; border-radius:0; background:none; color:var(--accent); font-size:11px; }
-.window-appearance { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:9px; padding-top:12px; border-top:1px solid var(--line); font-size:11px; }
-.window-appearance select { max-width:130px; min-height:30px; padding:3px 7px; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:5px; font-size:11px; }
 .window-storage { margin:10px 0 0; color:var(--muted); font-size:10px; line-height:1.8; }
 .career-save-status { margin:7px 0 0; color:var(--accent); font-size:10px; line-height:1.8; }
 .career-save-status:empty { display:none; }

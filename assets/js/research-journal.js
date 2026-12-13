@@ -10,7 +10,8 @@
   const link = form.querySelector('[data-linked-paper]');
   const paperPath = link.href;
   const drafts = store.draftSession('log', form, message);
-  let id = new URLSearchParams(location.search).get('id');
+  let id = store.editorId();
+  const fromPaper = new URLSearchParams(location.hash.slice(1)).get('paper');
   let selected = null;
   let baseline;
   let writing = false;
@@ -29,7 +30,7 @@
   }
 
   function loadPapers(paperId, title) {
-    const previous = select.selectedOptions[0]?.textContent;
+    const previous = select.value ? select.selectedOptions[0]?.textContent : '';
     select.length = 1;
     let papers = [];
     try {
@@ -60,7 +61,7 @@
       selected = entry;
       form.reset();
       message.textContent = '';
-      loadPapers(entry?.paperId || '', entry?.paperTitle);
+      loadPapers(entry ? entry.paperId : fromPaper || '', entry?.paperTitle);
       for (const input of form.elements) {
         if (input.name && entry) input.value = entry[input.name];
       }
@@ -144,14 +145,7 @@
 
   form.querySelector('[data-export-log]').addEventListener('click', () => {
     const data = entryData();
-    const lines = ['# ' + (data.title || '科研日志'), '', data.date];
-    for (const [key, label] of Object.entries({
-      paperTitle: '关联文献', objective: '实验目的', setup: '环境与参数',
-      results: '过程与结果', issues: '问题与排查', thoughts: '我的思考'
-    })) {
-      if (data[key]) lines.push('', '## ' + label, '', data[key]);
-    }
-    store.download('科研日志-' + data.date + '.md', lines.join('\n'));
+    store.download('科研日志-' + data.date + '.md', store.journalMarkdown(data));
   });
   window.addEventListener('storage', event => {
     if (event.key === store.key || !event.key) refresh();

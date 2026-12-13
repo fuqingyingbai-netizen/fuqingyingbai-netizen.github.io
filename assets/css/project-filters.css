@@ -1,9 +1,28 @@
-.project-filters { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--main-border-color); border-radius: 12px; background: var(--site-tint); }
+.project-filters { margin: 1.5rem 0; padding: 1rem 1.1rem; border: 1px solid var(--main-border-color); border-radius: 15px; background: var(--site-tint); }
 .project-filters[hidden], [data-project-section][hidden], .project-card[hidden] { display: none; }
 .project-filter-fields { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
-.project-filter-fields label { display: flex; flex: 1 1 12rem; flex-direction: column; gap: .35rem; min-width: 0; font-size: .8rem; }
+.project-filter-fields label { display: flex; flex: 1 1 9rem; flex-direction: column; gap: .35rem; min-width: 0; font-size: .875rem; font-weight: 550; }
 .project-filter-fields select, .project-filter-fields button { min-height: 44px; max-width: 100%; border: 1px solid var(--main-border-color); border-radius: 7px; padding: .4rem .65rem; color: var(--text-color); background: var(--main-bg); font: inherit; }
-.project-filter-fields button { font-size: .8rem; }
-.project-filters p { margin: .75rem 0 .2rem; font-size: .84rem; }
-.project-filters small { color: var(--text-muted-color); font-size: .73rem; }
+.project-filter-fields button { font-size: .875rem; color: var(--site-accent); }
+.project-filter-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; margin-top: .75rem; }
+.project-filters p { margin: 0; font-size: .875rem; color: color-mix(in srgb, var(--text-color) 45%, var(--text-muted-color)); }
+.project-filters small { color: var(--site-accent); font-size: .8rem; overflow-wrap: anywhere; }
+.project-filter-footer button { color: var(--site-accent); border: 0; padding: .2rem 0; background: transparent; font-size: .875rem; min-height: 40px; }
+.project-filter-footer button:hover { text-decoration: underline; }
+[data-project-section] > h2 { font-size: 1.3rem; font-weight: 650; }
+[data-project-section] .project-card h3 { font-weight: 650; font-size: 1.05rem; }
+[data-project-section] .project-card > p:not(.project-kind) { font-size: .9rem; }
+[data-project-section] .project-card p code {
+  display: inline-block; max-width: 100%; background: var(--site-tint);
+  color: var(--site-accent); border: 0; border-radius: .4rem; font-family: inherit;
+  white-space: normal; overflow-wrap: anywhere; padding: .12rem .45rem;
+}
+[data-project-section] .project-reading { color: var(--site-accent); font-size: .875rem; font-weight: 550; align-self: start; }
+@media (max-width: 575px) {
+  .project-filters { padding: .9rem; }
+  .project-filter-fields { gap: .5rem; }
+  .project-filter-fields label { flex-basis: 100%; }
+  .project-filter-fields button { min-height: 40px; padding-block: .2rem; }
+  [data-project-section] .project-card { padding: 1rem; }
+}
 [data-project-empty] { padding: 1rem; border-radius: 9px; background: var(--site-tint); }

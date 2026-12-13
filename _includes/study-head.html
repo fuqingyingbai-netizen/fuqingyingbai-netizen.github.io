@@ -1,0 +1,19 @@
+  <link rel="icon" href="{{ '/assets/img/plan-window.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="manifest" href="{{ '/career-window.webmanifest' | relative_url }}">
+  {% for asset in site.data.study_assets.styles %}
+    {% if asset.page == nil or asset.page == include.view %}
+      <link rel="stylesheet" href="{{ '/assets/css/' | append: asset.file | append: '.css' | relative_url }}?v={{ asset.version }}">
+    {% endif %}
+  {% endfor %}
+  {% for asset in site.data.study_assets.scripts %}
+    {% if asset.page == 'editor' and include.view == 'desk' %}{% continue %}{% endif %}
+    {% if asset.page == nil or asset.page == include.view or asset.page == 'editor' %}
+      {% if asset.file == 'study-offline' %}
+        {% if site.pwa.enabled and site.pwa.cache.enabled %}
+          <script defer src="{{ '/assets/js/study-offline.js' | relative_url }}?v={{ asset.version }}" data-worker="{{ '/sw.min.js' | relative_url }}"></script>
+        {% endif %}
+      {% else %}
+        <script defer src="{{ '/assets/js/' | append: asset.file | append: '.js' | relative_url }}?v={{ asset.version }}"></script>
+      {% endif %}
+    {% endif %}
+  {% endfor %}

@@ -1,6 +1,8 @@
 # 首页空间与动效
 
-参考用户提供的 [Land-book 电商设计目录](https://land-book.com/design/ecommerce)，选取浅色层次、细边框和宽留白的方向。目录中的 [Nossara](https://land-book.com/websites/100924-nossara-imabari-towels-made-in-japan) 与 [Dimwit](https://land-book.com/websites/100080-solid-brass-dimmer-switches) 均标有背景图、柔和配色类别。此次未复制案例图片、品牌内容或代码；首页背景为本站绘制的装饰性 SVG 轮廓图形。
+参考用户提供的 [Land-book 电商设计目录](https://land-book.com/design/ecommerce)，延续浅色层次、细边框和宽留白。目录中的 [Nossara](https://land-book.com/websites/100924-nossara-imabari-towels-made-in-japan) 与 [Dimwit](https://land-book.com/websites/100080-solid-brass-dimmer-switches) 提供配色和留白参考。首页用本站绘制的矢量机械臂与方块呈现机器人方向，在介绍区直接链接到[学习手帐](study-desk.md)。
+
+机械臂插图位于 `_includes/home-scene.html`。三个精选项目的插图位于 `_includes/featured-art.html`，分别对应简历评估、Dify 应用和电商问数。插图只作装饰，标题、介绍和入口均保留为可访问的文本。窄屏为正文留出空间，深色模式使用独立配色。
 
 - 首页隐藏重复的右侧更新与标签栏，主列使用可用宽度。宽屏文章卡片使用两列，第一篇横跨两列；项目卡片按可用宽度排布。手机保持紧凑列表。
 - 桌面顶部提供“收起导航 / 展开导航”按钮。左侧导航完整滑出后，内容区扩大；选择写入本地 `site-sidebar`，跨页面与刷新保留。该设置只保存在浏览器，不发送到服务端。

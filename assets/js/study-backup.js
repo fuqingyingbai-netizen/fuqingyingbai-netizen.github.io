@@ -15,8 +15,10 @@
 
   document.querySelector('[data-desk-download]').addEventListener('click', () => {
     try {
+      const study = store.read();
+      delete study.timer;
       const bundle = {
-        format, version: 1, plan: planBackup(planner.state()), study: store.read(),
+        format, version: 1, plan: planBackup(planner.state()), study,
         library: { version: 1, papers: library.read() }
       };
       store.download('学习手帐-' + window.careerCalendar.shanghaiDate() + '.json', JSON.stringify(bundle));
@@ -60,6 +62,10 @@
       if (logIds.has(log.id)) continue;
       study.logs.push({ ...log, paperId: linked.get(log.paperId) || log.paperId });
     }
+    const sessionIds = new Set(study.sessions.map(item => item.id));
+    for (const session of bundle.study.sessions) {
+      if (!sessionIds.has(session.id) && session.id !== study.timer?.id) study.sessions.push(session);
+    }
     const entries = [
       [planner.key, plan],
       [library.key, { version: 1, papers }],
@@ -102,7 +108,8 @@
       const plan = planner.validateBackup(raw.plan);
       const study = store.validate(raw.study);
       const papers = library.parse(JSON.stringify(raw.library));
-      const counts = study.tasks.length + ' 条每日任务、' + papers.length + ' 篇文献、' + study.logs.length + ' 篇日志';
+      const counts = study.tasks.length + ' 条每日任务、' + papers.length + ' 篇文献、' +
+        study.logs.length + ' 篇日志、' + study.sessions.length + ' 次专注';
       if (!window.confirm('合并周计划和 ' + counts + '？会合并已完成项，重复记录和复盘优先保留本地版本。')) return;
       await store.locked(store.key, () => store.locked(library.key, () => merge({ plan, study, papers })));
       message.textContent = '备份已合并，重复记录已跳过。';

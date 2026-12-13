@@ -1,6 +1,50 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { parseStored, mergeEdit, scheduleForDate, shanghaiDate } = require('../../assets/js/career.js');
+const { elapsed, update, duration } = require('../../assets/js/study-focus.js');
+
+function focusData() {
+  return { sessions: [], timer: {
+    id: 'focus', date: '2026-12-13', taskId: 't', text: '实验对照', duration: 25 * 60000,
+    elapsed: 0, since: Date.parse('2026-12-13T23:58:00+08:00')
+  } };
+}
+
+test('focus timers resume without counting pauses or losing already accrued time', () => {
+  const data = focusData();
+  const first = { ...data.timer };
+  const now = first.since + 30000;
+  update(data, first, 'toggle', now);
+  assert.equal(elapsed(data.timer, now + 500000), 30000);
+  update(data, first, 'toggle', now + 2000);
+  assert.equal(data.timer.since, null, 'a stale tab cannot reverse the pause');
+  update(data, { ...data.timer }, 'toggle', now + 100000);
+  assert.equal(elapsed(data.timer, now), 30000);
+  update(data, { ...data.timer }, 'end', now + 130000);
+  assert.equal(data.sessions[0].ms, 60000);
+  assert.equal(data.timer, undefined);
+});
+
+test('a late wake-up credits exactly one session to its start day even over midnight', () => {
+  const data = focusData();
+  const expected = { ...data.timer };
+  const now = expected.since + 8 * 3600000;
+  update(data, expected, 'finish', now);
+  update(data, expected, 'finish', now + 100);
+  assert.deepEqual(data.sessions, [{ id:'focus', date:'2026-12-13', taskId:'t', text:'实验对照', ms:1500000 }]);
+  assert.equal(duration(3600000 + 120000 + 5600), '1 小时 2 分钟 5 秒');
+});
+
+test('a stale tab cannot end a newer session and cancellation creates no record', () => {
+  const data = focusData();
+  const expected = { ...data.timer };
+  update(data, { ...expected, id: 'old' }, 'end', expected.since + 2000);
+  assert.deepEqual(data.timer, expected);
+  assert.throws(() => update(data, expected, 'end', expected.since + 500));
+  update(data, expected, 'cancel', expected.since + 2000);
+  assert.equal(data.timer, undefined);
+  assert.deepEqual(data.sessions, []);
+});
 
 test('existing v1 task and review records remain readable; malformed records are not silently reset', () => {
   const old = {completed:['week-01-learning','week-01-project'],reviews:{'week-01':'保留原复盘'}};

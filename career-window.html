@@ -1,6 +1,6 @@
 ---
 layout: null
-title: 本周计划
+title: 学习手帐
 permalink: /career/window/
 sitemap: false
 ---
@@ -13,28 +13,31 @@ sitemap: false
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#245d65">
-  <title>本周计划 · {{ site.title | escape }}</title>
-  <link rel="icon" href="{{ '/assets/img/plan-window.svg' | relative_url }}" type="image/svg+xml">
-  <link rel="manifest" href="{{ '/career-window.webmanifest' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/career-window.css' | relative_url }}?v=6">
-  <link rel="stylesheet" href="{{ '/assets/css/literature.css' | relative_url }}?v=3">
-  <link rel="stylesheet" href="{{ '/assets/css/study-desk.css' | relative_url }}?v=1">
-  <script defer src="{{ '/assets/js/career.js' | relative_url }}?v=20261213"></script>
-  <script defer src="{{ '/assets/js/career-window.js' | relative_url }}?v=6"></script>
-  <script defer src="{{ '/assets/js/study-records.js' | relative_url }}?v=1"></script>
-  <script defer src="{{ '/assets/js/literature.js' | relative_url }}?v=3"></script>
-  <script defer src="{{ '/assets/js/study-desk.js' | relative_url }}?v=1"></script>
-  <script defer src="{{ '/assets/js/study-backup.js' | relative_url }}?v=1"></script>
+  <title>学习手帐 · {{ site.title | escape }}</title>
+  {% include study-head.html view="desk" %}
 </head>
 <body>
-<div class="plan-window">
-  <header class="window-header"><div class="window-brand"><img src="{{ '/assets/img/plan-window.svg' | relative_url }}" width="34" height="34" alt=""><h1>学习手帐</h1></div><a href="{{ '/career/' | relative_url }}" target="_blank" rel="noopener">完整规划 <span aria-hidden="true">↗</span></a></header>
+<div class="plan-window" id="compact">
+  <header class="window-header">
+    <div class="window-brand"><img src="{{ '/assets/img/plan-window.svg' | relative_url }}" width="34" height="34" alt=""><h1>学习手帐</h1></div>
+    <a href="{{ '/career/' | relative_url }}" target="_blank" rel="noopener">完整规划 <span aria-hidden="true">↗</span></a>
+    <label class="desk-theme" title="切换显示模式">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>
+      <select data-window-appearance aria-label="显示外观"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select>
+    </label>
+  </header>
   <nav class="window-views" aria-label="桌面工具" data-window-views hidden>
-    <a href="#today">今日</a>
-    <a href="#weekly-plan">每周计划</a>
-    <a href="#literature">文献阅读</a>
-    <a href="#journal">科研日志</a>
+    <a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg>今日</a>
+    <a href="#weekly-plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11M2 6l1.5 1.5L6 5m-4 7 1.5 1.5L6 11m-4 7 1.5 1.5L6 17"/></svg>每周计划</a>
+    <a href="#literature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>文献阅读</a>
+    <a href="#journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M9 15l1-4L19 2l3 3-9 9zM17 4l3 3"/></svg>科研日志</a>
   </nav>
+  <a class="desk-timer-link" data-focus-link href="#today" hidden><span>返回专注计时</span><strong></strong></a>
+  <div class="desk-update desk-row" data-app-update hidden>
+    <span>手帐有新版本，请保存当前输入后刷新。</span>
+    <button type="button" data-refresh-app>刷新手帐</button>
+  </div>
+  <p role="status" class="desk-message" data-offline-status hidden></p>
 {% include study-desk.html %}
 <main id="weekly-plan" data-career-planner data-plan-window data-plan-id="{{ plan.id }}" data-plan-title="{{ plan.title | escape }}" data-plan-start="{{ plan.start }}" data-plan-end="{{ plan.end }}">
   <div class="window-week-nav" data-window-nav hidden>
@@ -89,7 +92,6 @@ sitemap: false
     <progress data-career-progress max="{{ task_count }}" value="0" class="sr-only" aria-label="本期计划完成进度"></progress>
     <details class="window-more"><summary><span aria-hidden="true">···</span> 更多</summary><div class="window-more-body">
     <div class="window-backups" data-career-tools hidden><button type="button" data-backup>下载备份</button><button type="button" data-import>恢复备份</button><button type="button" data-export>导出复盘</button><button type="button" data-undo-import hidden>撤销恢复</button></div>
-    <div class="window-appearance"><label for="window-appearance">显示外观</label><select id="window-appearance" data-window-appearance><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></div>
     <p class="window-storage">与同一 Edge 配置下的网站共用本地进度。</p>
     </div></details></div>
     <input type="file" accept=".json,application/json" data-import-file hidden aria-label="选择计划备份文件">

@@ -3,12 +3,18 @@ layout: null
 ---
 {
   "id": "{{ '/career/window/' | relative_url }}",
-  "name": "本周计划",
-  "short_name": "本周计划",
+  "name": "学习手帐",
+  "short_name": "学习手帐",
   "lang": "zh-CN",
   "start_url": "{{ '/career/window/' | relative_url }}",
   "scope": "{{ '/career/window/' | relative_url }}",
   "display": "standalone",
+  "shortcuts": [
+    {"name": "今日小窗", "url": "{{ '/career/window/' | relative_url }}#compact"},
+    {"name": "每周计划", "url": "{{ '/career/window/' | relative_url }}#weekly-plan"},
+    {"name": "文献阅读", "url": "{{ '/career/window/' | relative_url }}#literature"},
+    {"name": "科研日志", "url": "{{ '/career/window/' | relative_url }}#journal"}
+  ],
   "background_color": "#f4f6f4",
   "theme_color": "#245d65",
   "icons": [{"src":"{{ '/assets/img/plan-window.svg' | relative_url }}","sizes":"any","type":"image/svg+xml","purpose":"any"}]

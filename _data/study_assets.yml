@@ -1,0 +1,19 @@
+# The editor pages and the offline cache must use the same versioned URLs.
+styles:
+  - { file: career-window, version: 7 }
+  - { file: literature, version: 4 }
+  - { file: study-desk, version: 2, page: desk }
+scripts:
+  - { file: career, version: 20261213 }
+  - { file: career-window, version: 7 }
+  - { file: study-records, version: 2 }
+  - { file: study-compare, version: 1, page: desk }
+  - { file: literature, version: 4 }
+  - { file: study-focus, version: 1 }
+  - { file: study-log-list, version: 1, page: desk }
+  - { file: study-desk, version: 2, page: desk }
+  - { file: study-backup, version: 2, page: desk }
+  - { file: research-journal, version: 2, page: journal }
+  - { file: paper-reader, version: 2, page: paper }
+  - { file: study-writing, version: 1, page: editor }
+  - { file: study-offline, version: 1, page: desk }

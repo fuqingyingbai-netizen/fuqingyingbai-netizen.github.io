@@ -1,0 +1,9 @@
+<section class="writing-section">
+  <div class="writing-bar">
+    <label for="write-{{ include.name }}">{{ include.label }}</label>
+    <span class="writing-count" data-writing-count></span>
+    {% if include.outline %}<button type="button" data-outline="{{ include.outline | escape }}">插入提纲</button>{% endif %}
+    <button type="button" data-expand-field aria-pressed="false" aria-controls="write-{{ include.name }}" title="展开写作区，按 Esc 返回">展开写</button>
+  </div>
+  <textarea id="write-{{ include.name }}" name="{{ include.name }}" rows="{{ include.rows | default: 10 }}" maxlength="12000" placeholder="{{ include.placeholder | escape }}"></textarea>
+</section>

@@ -3,7 +3,7 @@
     if (localStorage.getItem('site-sidebar') === 'collapsed') document.documentElement.setAttribute('data-sidebar-collapsed', '');
   } catch (_) {}
 </script>
-<link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}?v=20261213">
 <link rel="stylesheet" href="{{ '/assets/css/site-navigation.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/css/site-motion.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/css/react-bits.css' | relative_url }}">
@@ -19,15 +19,15 @@
 <script defer src="{{ '/assets/js/reading-resume.js' | relative_url }}"></script>
 {% endif %}
 {% if page.url == '/projects/' %}
-<link rel="stylesheet" href="{{ '/assets/css/project-filters.css' | relative_url }}">
-<script defer src="{{ '/assets/js/project-filters.js' | relative_url }}"></script>
+<link rel="stylesheet" href="{{ '/assets/css/project-filters.css' | relative_url }}?v=2">
+<script defer src="{{ '/assets/js/project-filters.js' | relative_url }}?v=2"></script>
 {% endif %}
 {% if page.mermaid %}
 <link rel="stylesheet" href="{{ '/assets/css/diagram-viewer.css' | relative_url }}">
 <script defer src="{{ '/assets/js/diagram-viewer.js' | relative_url }}"></script>
 {% endif %}
 {% if page.layout == 'home' %}
-<link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}?v=20261213">
 <script defer src="{{ '/assets/js/home-scene.js' | relative_url }}"></script>
 {% endif %}
 {% if page.url == '/career/' or page.career_planner %}

@@ -1,7 +1,10 @@
 <main id="literature" aria-labelledby="literature-heading" hidden>
   <div class="literature-header">
     <h2 id="literature-heading">我的文献库</h2>
-    <a href="{{ '/career/window/literature/' | relative_url }}" target="_blank" rel="noopener" class="literature-primary" data-literature-add>＋ 记一篇</a>
+    <div class="literature-actions">
+      <button type="button" data-select-papers aria-pressed="false" hidden>文献对照</button>
+      <a href="{{ '/career/window/literature/' | relative_url }}" target="_blank" rel="noopener" class="literature-primary" data-literature-add>＋ 记一篇</a>
+    </div>
   </div>
   <div data-drafts="paper" hidden></div>
   <section class="literature-shelf" aria-label="文献列表">
@@ -13,17 +16,58 @@
     </div>
     <label class="sr-only" for="literature-search">搜索文献</label>
     <input id="literature-search" type="search" placeholder="搜索标题、标签或笔记" autocomplete="off">
-    <label class="star-filter"><input type="checkbox" data-only-stars> 只看收藏</label>
+    <div class="shelf-tools">
+      <select data-tag-filter aria-label="按标签筛选" hidden><option value="">全部标签</option></select>
+      <select data-paper-sort aria-label="文献排序方式">
+        <option value="updated">最近更新</option>
+        <option value="finished">最近读完</option>
+        <option value="title">标题顺序</option>
+      </select>
+      <label class="star-filter"><input type="checkbox" data-only-stars> 只看收藏</label>
+    </div>
+    <div class="shelf-results" hidden>
+      <span data-result-count role="status"></span>
+      <button type="button" data-reset-filters>清除筛选</button>
+    </div>
     <p class="literature-empty" data-literature-empty hidden></p>
-    <ul class="literature-list" aria-label="按最近更新排序的文献" data-literature-list></ul>
+    <section class="compare-selection" data-compare-selection hidden aria-label="选择对照文献">
+      <div class="desk-row">
+        <span data-selection-count role="status"></span>
+        <div class="literature-actions">
+          <button type="button" data-selection-cancel>取消</button>
+          <button type="button" data-compare-open class="literature-primary" aria-haspopup="dialog" disabled>开始对照</button>
+        </div>
+      </div>
+      <div data-selected-papers></div>
+    </section>
+    <ul class="literature-list" aria-label="文献" data-literature-list></ul>
+    <button type="button" class="shelf-more" data-paper-more hidden>显示更多</button>
     <div class="literature-backup">
       <p>笔记保存在当前浏览器。换设备前可以下载备份。</p>
       <div class="literature-actions">
         <button type="button" data-literature-backup>下载备份</button>
         <button type="button" data-literature-import>导入备份</button>
+        <button type="button" data-export-papers hidden>导出笔记合集</button>
       </div>
       <input type="file" accept=".json,application/json" aria-label="选择文献备份" data-literature-file hidden>
     </div>
     <p class="literature-message" role="status" data-literature-list-message></p>
   </section>
+  <dialog class="compare-dialog" data-compare-dialog aria-labelledby="compare-heading">
+    <header>
+      <div class="desk-row">
+        <h2 id="compare-heading">文献对照</h2>
+        <div class="literature-actions">
+          <button type="button" data-compare-download>导出对照</button>
+          <button type="button" data-compare-close autofocus>关闭</button>
+        </div>
+      </div>
+      <div role="group" aria-label="选择对照内容" class="literature-actions">
+        <button type="button" data-compare-field="summary" aria-pressed="true">内容总结</button>
+        <button type="button" data-compare-field="thoughts" aria-pressed="false">我的思考</button>
+        <button type="button" data-compare-field="citation" aria-pressed="false">文献信息</button>
+      </div>
+    </header>
+    <div class="compare-columns" data-compare-columns></div>
+  </dialog>
 </main>

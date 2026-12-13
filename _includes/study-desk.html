@@ -1,49 +1,119 @@
 <main id="today" hidden aria-label="每日任务">
+  <div class="desk-main">
   <section class="desk-day">
     <div>
       <div class="desk-date">
-        <label><span data-day-label></span><input type="date" data-day aria-label="选择任务日期" min="1900-01-01" max="2100-12-31"></label>
-        <button type="button" data-go-today hidden>回到今天</button>
+        <button type="button" data-prev-day aria-label="前一天"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+        <label><span data-day-label></span><input type="date" data-day required aria-label="选择任务日期" min="1900-01-01" max="2100-12-31"></label>
+        <button type="button" data-next-day aria-label="后一天"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
-      <h2 data-day-title>今日任务</h2>
+      <div class="desk-day-title">
+        <h2 data-day-title>今日任务</h2>
+        <button type="button" data-go-today hidden>回到今天</button>
+        <a href="#compact" data-compact-link title="打开今日小窗">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 12h6v4h-6z"/></svg>
+          <span>小窗</span>
+        </a>
+      </div>
     </div>
-    <strong class="desk-ring" data-day-count aria-live="polite"></strong>
+    <div class="desk-ring"><strong data-day-count aria-live="polite"></strong><span>已完成</span></div>
   </section>
+  <details class="desk-card desk-focus" data-focus>
+    <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 4V2m6 6 2-2m-8 8 3-4"/></svg>专注计时 <span data-focus-state></span></summary>
+    <form data-focus-form>
+      <select aria-label="选择今天要专注的任务" name="target"></select>
+      <div class="desk-duration">
+        <button type="button" data-minutes="25">25 分</button>
+        <button type="button" data-minutes="45">45 分</button>
+        <label><input type="number" required min="1" max="180" name="minutes" value="25" aria-label="专注分钟数" inputmode="numeric"> 分钟</label>
+        <button type="submit" class="desk-primary">开始</button>
+      </div>
+    </form>
+    <div data-focus-active hidden>
+      <p data-focus-name></p>
+      <progress data-focus-progress aria-label="本次专注进度"></progress>
+      <div class="desk-duration">
+        <button type="button" class="desk-primary" data-focus-pause>暂停</button>
+        <button type="button" data-focus-end>结束并记录</button>
+        <button type="button" data-focus-cancel>放弃</button>
+      </div>
+    </div>
+    <small>按开始日统计，刷新后可继续。计时结束不会勾选任务。</small>
+  </details>
+  <p class="desk-message" role="status" data-focus-message></p>
   <form class="desk-add" data-add-task>
     <input name="task" required maxlength="240" autocomplete="off" placeholder="添加一件要做的事" aria-label="任务内容">
     <button type="submit" class="desk-primary">添加</button>
   </form>
   <p role="status" class="desk-message" data-task-message></p>
   <ul class="desk-tasks" data-day-list></ul>
+  <details class="desk-card desk-picker" data-overdue hidden>
+    <summary>之前未完成 <span data-overdue-count></span></summary>
+    <div data-overdue-list></div>
+  </details>
   <details class="desk-card desk-picker" data-week-picker>
     <summary>从周计划挑选 <span data-pick-count></span></summary>
     <div data-week-choices></div>
   </details>
+  </div>
+  <div class="desk-rail">
   <section class="desk-card desk-reading" data-resume hidden>
-    <div class="desk-row"><h2>继续阅读</h2><a href="#literature">文献库</a></div>
+    <div class="desk-row"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>继续阅读</h2><a href="#literature">文献库</a></div>
     <a href="{{ '/career/window/literature/' | relative_url }}" data-resume-link target="_blank" rel="noopener"><strong></strong><span></span></a>
   </section>
   <section class="desk-card desk-summary">
-    <div class="desk-row"><h2>一周回顾</h2><span data-week-range></span></div>
+    <div class="desk-row"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M9 15v-4m5 4V6m5 9V9"/></svg>一周回顾</h2><span data-week-range></span></div>
     <div class="desk-stats">
       <a href="#weekly-plan" data-visit-week><strong data-done-count></strong>周任务</a>
       <a href="#literature"><strong data-read-count></strong>读完文献</a>
       <a href="#journal"><strong data-log-count></strong>科研日志</a>
     </div>
+    <div data-focus-week hidden>
+      <div class="desk-row"><strong data-focus-total></strong><span>每日专注 · 分钟</span></div>
+      <div class="desk-chart" data-focus-chart></div>
+    </div>
     <details><summary>查看本周记录</summary><div data-week-summary></div>
-      <button type="button" data-week-download>导出本周 Markdown</button>
+      <div class="literature-actions">
+        <button type="button" data-week-review>写本周复盘</button>
+        <button type="button" data-week-download>导出本周 Markdown</button>
+      </div>
     </details>
   </section>
   <details class="desk-card desk-backup">
     <summary>本地数据与备份</summary>
-    <p>当前浏览器中的周计划、每日任务、文献和科研日志可一起迁移。请先保存草稿。</p>
+    <p data-cache-status>手帐记录只保存在当前浏览器。</p>
+    <p>可迁移当前浏览器中的周计划、每日任务、已结束的专注记录、文献和科研日志。请先保存草稿。</p>
     <div class="literature-actions">
       <button type="button" data-desk-download>下载全部备份</button>
       <button type="button" data-desk-import>合并备份</button>
+      <button type="button" data-install-desk hidden>安装手帐</button>
     </div>
     <input type="file" accept=".json,application/json" data-desk-file hidden aria-label="选择手帐备份">
     <p class="desk-message" role="status" data-backup-message></p>
+    <p class="desk-message" role="status" data-install-message></p>
   </details>
+  </div>
+  <dialog class="desk-editor" data-task-editor aria-labelledby="task-edit-title">
+    <form>
+      <div class="desk-row">
+        <h2 id="task-edit-title">编辑任务</h2>
+        <button type="button" aria-label="关闭编辑" data-close-task>×</button>
+      </div>
+      <label>任务内容<textarea name="text" rows="3" required maxlength="1000"></textarea></label>
+      <small data-task-source hidden>周计划原文保留，可调整安排日期。</small>
+      <label>安排日期<input name="date" required type="date" min="1900-01-01" max="2100-12-31"></label>
+      <div class="desk-duration">
+        <button type="button" data-set-day="0">今天</button>
+        <button type="button" data-set-day="1">明天</button>
+        <button type="button" data-task-focus>专注这项</button>
+      </div>
+      <p class="desk-message" role="status" data-editor-message></p>
+      <div class="desk-row desk-edit-actions">
+        <button type="button" data-remove-task>删除任务</button>
+        <button class="desk-primary" type="submit">保存修改</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 <main id="journal" aria-labelledby="journal-heading" hidden>
   <div class="literature-header">
@@ -52,7 +122,14 @@
   </div>
   <div data-drafts="log" hidden></div>
   <input type="search" data-log-search placeholder="搜索实验、问题或关联文献" aria-label="搜索科研日志">
+  <div class="shelf-tools" data-log-filters hidden>
+    <select data-log-month aria-label="按日志月份筛选"><option value="">全部月份</option></select>
+    <select data-log-paper aria-label="按关联文献筛选"><option value="">全部文献</option></select>
+    <button type="button" data-log-reset hidden>清除筛选</button>
+  </div>
   <p class="desk-message" data-log-message role="status"></p>
   <ul class="desk-logs" data-logs></ul>
+  <button type="button" class="shelf-more" data-log-more hidden>显示更多</button>
+  <button type="button" data-log-download hidden>导出日志合集</button>
   <p class="desk-footnote">日志保存在当前浏览器，可在「今日」下载全部备份。</p>
 </main>

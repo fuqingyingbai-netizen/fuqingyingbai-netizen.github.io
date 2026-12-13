@@ -5,7 +5,10 @@
     <label>技术与方向<select name="tag"><option value="">全部技术与方向</option>{% for tag in project_tags %}<option value="{{ tag | escape }}">{{ tag | escape }}</option>{% endfor %}</select></label>
     <button type="reset">清除筛选</button>
   </div>
-  <p data-project-result role="status" aria-live="polite"></p>
-  <small>可复制当前页面地址，分享筛选结果。</small>
+  <div class="project-filter-footer">
+    <p data-project-result role="status" aria-live="polite"></p>
+    <button type="button" data-copy-projects hidden>复制筛选链接</button>
+  </div>
+  <small data-copy-hint role="status" hidden></small>
 </form>
 <p data-project-empty hidden>没有符合条件的项目，可以更换条件或清除筛选。</p>
