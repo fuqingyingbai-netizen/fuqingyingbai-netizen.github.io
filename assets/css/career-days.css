@@ -1,4 +1,14 @@
+.career-page .career-week { container-type: inline-size; overflow-wrap: anywhere; }
+.career-page .career-task-list label,
+.career-page .career-week-heading { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+@container (max-width: 16rem) {
+  .career-page .career-week > summary { flex-wrap: wrap; padding: 12px; gap: 8px; }
+  .career-page .career-week-count { margin-inline-start: auto; }
+  .career-page .career-week-heading { order: 1; flex-basis: 100%; }
+  .career-page .career-week-body, .career-page .career-week-resources { padding-inline: 12px; }
+}
 .study-day {
+  container-type: inline-size;
   --day-line: var(--line, var(--main-border-color));
   --day-accent: var(--accent, var(--site-accent));
   --day-muted: var(--subtle, var(--text-muted-color));
@@ -56,4 +66,11 @@
   .study-day[data-workday] > summary { gap: .15rem .5rem; }
   .study-day > summary time { flex-basis: 100%; }
   .study-day[data-workday] dl { column-gap: .5rem; }
+}
+@container (max-width: 15rem) {
+  .study-day[data-workday] dl { grid-template-columns: minmax(0, 1fr); row-gap: .12rem; }
+  .study-day[data-workday] dd + dt { margin-top: .6rem; }
+  .study-day[data-workday] dt, .study-day > summary time { white-space: normal; }
+  .study-day dt br { display: none; }
+  .study-day dt span { margin-inline-start: .5em; }
 }

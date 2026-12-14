@@ -2,8 +2,8 @@
 styles:
   - { file: career-window, version: 7 }
   - { file: literature, version: 4 }
-  - { file: study-desk, version: 2, page: desk }
-  - { file: career-days, version: 1, page: desk }
+  - { file: study-desk, version: 3, page: desk }
+  - { file: career-days, version: 2, page: desk }
 scripts:
   - { file: career, version: 20261214 }
   - { file: career-window, version: 8 }
