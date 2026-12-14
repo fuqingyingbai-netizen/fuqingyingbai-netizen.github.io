@@ -16,5 +16,9 @@
       {% endif %}
       <dt>20:15–21:15<br><span>选做</span></dt><dd>{{ entry.optional | escape }}</dd>
     </dl>
+    {% assign reading = site.data.career.resources[entry.read] %}
+    {% if reading %}
+      <div class="study-day-reading"><small>今日参考　</small><a href="{{ reading.url | escape }}" target="_blank" rel="noopener">{{ reading.title | escape }} <span aria-hidden="true">↗</span></a></div>
+    {% endif %}
   </details>
 {% endfor %}
