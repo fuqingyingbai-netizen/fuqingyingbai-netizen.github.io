@@ -6,7 +6,13 @@
       <strong>{{ entry.title | escape }}</strong>
     </summary>
     <dl>
+      {% if entry.preview %}
+      <dt>09:00–09:30</dt><dd>{{ entry.preview | escape }}</dd>
+      <dt>09:30–10:30</dt><dd>{{ entry.morning | escape }}</dd>
+      <dt>10:30–11:00</dt><dd>{{ entry.verify | escape }}</dd>
+      {% else %}
       <dt>09:00–11:00</dt><dd>{{ entry.morning | escape }}</dd>
+      {% endif %}
       {% if entry.mock %}
       <dt>14:00–16:10</dt><dd>{{ entry.afternoon | escape }}</dd>
       <dt>16:20–17:10</dt><dd>{{ entry.evening | escape }}</dd>
@@ -14,7 +20,7 @@
       <dt>14:00–16:00</dt><dd>{{ entry.afternoon | escape }}</dd>
       <dt>19:00–20:00</dt><dd>{{ entry.evening | escape }}</dd>
       {% endif %}
-      <dt>20:15–21:15<br><span>选做</span></dt><dd>{{ entry.optional | escape }}</dd>
+      <dt>20:15–21:15<br><span>选做，可前移</span></dt><dd>{{ entry.optional | escape }}</dd>
     </dl>
     {% assign reading = site.data.career.resources[entry.read] %}
     {% if reading %}

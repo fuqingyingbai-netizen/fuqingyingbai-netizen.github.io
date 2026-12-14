@@ -114,6 +114,18 @@ test('the short week has just Monday, with no recommendations through Sunday', (
   }
 });
 
+test('short reading sessions include practice and verification, with a valid daily reference', () => {
+  const { weeks, resources } = require('../../_data/career.json');
+  for (const week of weeks) {
+    const sources = new Set([...week.source_ids, ...Object.keys(week.review_sources || {})]);
+    for (const day of week.days || []) {
+      assert.ok(day.morning?.trim(), day.date);
+      assert.equal(Boolean(day.preview?.trim()), Boolean(day.verify?.trim()), day.date);
+      assert.ok(sources.has(day.read) && resources[day.read]?.url, day.date);
+    }
+  }
+});
+
 test('the daily switch uses Shanghai time independently of Windows timezone', () => {
   assert.equal(shanghaiDate(new Date('2026-11-09T15:59:00Z')),'2026-11-09');
   assert.equal(shanghaiDate(new Date('2026-11-09T16:00:00Z')),'2026-11-10');
