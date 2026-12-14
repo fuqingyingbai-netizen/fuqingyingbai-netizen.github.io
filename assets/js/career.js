@@ -30,6 +30,7 @@
     if (next === 0) return { index: 0, status: 'upcoming' };
     const index = next < 0 ? weeks.length - 1 : next - 1;
     if (today <= weeks[index].end) return { index, status: 'active' };
+    if (weeks[index].pause && today <= weeks[index].pause) return { index, status: 'paused' };
     if (next < 0) return { index, status: 'finished' };
     const day = new Date(`${today}T00:00:00Z`).getUTCDay();
     return { index, status: day === 0 || day === 6 ? 'weekend' : 'buffer' };
@@ -84,8 +85,10 @@
   const today = shanghaiDate();
   const calendar = scheduleForDate(weeks.map(week => week.dataset), today);
   const scheduledWeek = weeks[calendar.index];
-  const currentWeek = ['upcoming', 'finished'].includes(calendar.status) ? null : scheduledWeek;
-  if (scheduledWeek) weeks.forEach(week => { week.open = week === scheduledWeek; });
+  const currentWeek = ['upcoming', 'finished', 'paused'].includes(calendar.status) ? null : scheduledWeek;
+  if (scheduledWeek) weeks.forEach(week => { week.open = calendar.status !== 'paused' && week === scheduledWeek; });
+  const todayPlan = root.querySelector(`[data-workday="${today}"]`);
+  if (todayPlan) todayPlan.open = true;
   if (currentWeek) {
     if (calendar.status === 'active') currentWeek.classList.add('is-current');
     const weekLink = root.querySelector('[data-current-week-link]');
@@ -98,6 +101,7 @@
   const planStatus = {
     active: `第 ${scheduledWeek?.querySelector('.career-week-number').textContent || ''} 周`,
     weekend: '周末，可复盘最近一周',
+    paused: '今天没有学习安排',
     buffer: '机动周，可补做或复验',
     upcoming: '本期计划尚未开始',
     finished: '本期已结束，可继续复盘'
@@ -127,7 +131,7 @@
     });
     empty.hidden = visible > 0;
     empty.textContent = filter === 'current' && !currentWeek
-      ? `今天不在本期计划（${root.dataset.planStart} 至 ${root.dataset.planEnd}）内，可切换全部周次。`
+      ? calendar.status === 'paused' ? planStatus.paused : `今天不在本期计划（${root.dataset.planStart} 至 ${root.dataset.planEnd}）内，可切换全部周次。`
       : '这个筛选下的任务都已完成，可以切换全部周次查看复盘。';
     root.querySelectorAll('[data-filter]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
@@ -302,7 +306,7 @@
     ];
     weeks.forEach(week => {
       lines.push(`## 第 ${week.querySelector('.career-week-number').textContent} 周：${week.dataset.weekTitle}`,
-        '', `${week.dataset.start} — ${week.dataset.end}`, '');
+        '', week.dataset.start === week.dataset.end ? week.dataset.start : `${week.dataset.start} — ${week.dataset.end}`, '');
       week.querySelectorAll('[data-task]').forEach(task => {
         const label = task.labels[0];
         lines.push(`- [${task.checked ? 'x' : ' '}] ${label.querySelector('.career-task-kind').textContent}：${label.lastElementChild.textContent}`);

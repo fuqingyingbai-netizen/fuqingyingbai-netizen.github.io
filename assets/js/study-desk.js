@@ -253,10 +253,10 @@
     else editMessage.textContent = taskMessage.textContent;
   });
 
-  function renderOverdue() {
+  function renderOverdue(paused) {
     const overdue = document.querySelector('[data-overdue]');
     const list = overdue.querySelector('[data-overdue-list]');
-    const pending = day.value === today
+    const pending = !paused && day.value === today
       ? data.tasks.filter(task => task.date < today && !isDone(task)).sort((a, b) => b.date.localeCompare(a.date))
       : [];
     overdue.hidden = !pending.length;
@@ -314,9 +314,17 @@
     rangeStart = dayOffset(date, -((weekday + 6) % 7));
     const end = dayOffset(rangeStart, 6);
     const week = weeks.find(item => item.dataset.start === rangeStart);
-    const suggestion = week?.querySelector(`[data-workday="${weekday}"]`);
+    const paused = week?.dataset.pause && date > week.dataset.end && date <= week.dataset.pause;
+    const suggestion = week?.querySelector(`[data-workday="${date}"]`);
     workdayHint.hidden = !suggestion;
-    if (suggestion) workdayHint.replaceChildren(...suggestion.cloneNode(true).childNodes);
+    if (date !== lastDate) {
+      workdayHint.replaceChildren();
+      if (suggestion) {
+        const dayPlan = suggestion.cloneNode(true);
+        dayPlan.open = true;
+        workdayHint.append(dayPlan);
+      }
+    }
     const scheduled = data.tasks.filter(task => task.date === date);
     renderFocus(data, data.tasks.filter(task => task.date === today && !isDone(task)), today);
     const done = scheduled.filter(isDone).length;
@@ -337,13 +345,13 @@
       const row = [...dayList.children].find(item => item.dataset.taskId === focusedId);
       row?.querySelector(current.tagName)?.focus({ preventScroll: true });
     }
-    renderOverdue();
+    renderOverdue(paused);
     choices.replaceChildren();
-    week?.querySelectorAll('[data-task]').forEach(addChoice);
+    if (!paused) week?.querySelectorAll('[data-task]').forEach(addChoice);
     picker.hidden = !choices.children.length;
     document.querySelector('[data-pick-count]').textContent = choices.children.length + ' 项可选';
     if (date !== lastDate) picker.open = !scheduled.length;
-    if (!scheduled.length && picker.hidden) dayList.append(element('li', '当天暂无任务，可以在上方添加。'));
+    if (!scheduled.length && picker.hidden) dayList.append(element('li', paused ? '当天没有学习安排。' : '当天暂无任务，可以在上方添加。'));
     lastDate = date;
     renderSummary(week, end);
   }

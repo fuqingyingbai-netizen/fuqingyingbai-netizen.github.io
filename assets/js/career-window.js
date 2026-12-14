@@ -69,10 +69,13 @@
   let selected = calendar.index;
   let followingCurrent = true;
   if (selected < 0) return;
+  const onBreak = () => followingCurrent && calendar.status === 'paused';
   function render() {
-    weeks.forEach((week, i) => { week.hidden = i !== selected; });
-    select.value = weeks[selected].dataset.week;
-    previous.disabled = selected === 0;
+    const paused = onBreak();
+    weeks.forEach((week, i) => { week.hidden = paused || i !== selected; });
+    select.value = paused ? '' : weeks[selected].dataset.week;
+    root.querySelector('[data-window-progress-wrap]').hidden = paused;
+    previous.disabled = !paused && selected === 0;
     next.disabled = selected === weeks.length - 1;
     const tasks = [...weeks[selected].querySelectorAll('[data-task]')];
     const done = tasks.filter(task => task.checked).length;
@@ -87,12 +90,13 @@
     if (progressLabel) progressLabel.textContent = inCurrent ? '本周进度' : '所选周进度';
     const context = {
       active: '',
+      paused: '今天没有学习安排。',
       weekend: '周末可休息或复盘，周一切换到新一周。',
       buffer: '这周为机动周，可补做或复验最近一周的任务。',
       upcoming: '本期尚未开始，先查看第 1 周。',
       finished: '本期已结束，仍可回顾与复盘。'
     };
-    root.querySelector('[data-window-context]').textContent = selected === calendar.index
+    root.querySelector('[data-window-context]').textContent = paused || (calendar.status !== 'paused' && selected === calendar.index)
       ? context[calendar.status] : '正在查看其他周，点击“本周”返回。';
     current.setAttribute('aria-pressed', String(followingCurrent));
   }
@@ -101,7 +105,7 @@
     followingCurrent = false;
     render();
   }
-  previous.addEventListener('click', () => { move(selected - 1); if (previous.disabled) select.focus(); });
+  previous.addEventListener('click', () => { move(onBreak() ? selected : selected - 1); if (previous.disabled) select.focus(); });
   next.addEventListener('click', () => { move(selected + 1); if (next.disabled) select.focus(); });
   select.addEventListener('change', () => move(weeks.findIndex(week => week.dataset.week === select.value)));
   current.addEventListener('click', () => { followingCurrent = true; selected = calendar.index; render(); });
@@ -119,6 +123,5 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDate(); });
   window.setInterval(refreshDate,60000);
   root.querySelector('[data-window-nav]').hidden = false;
-  root.querySelector('[data-window-progress-wrap]').hidden = false;
   render();
 })();

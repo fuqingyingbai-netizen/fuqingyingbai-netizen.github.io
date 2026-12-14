@@ -43,7 +43,10 @@ sitemap: false
   <div class="window-week-nav" data-window-nav hidden>
     <button type="button" data-window-prev aria-label="前一周">←</button>
     <label class="sr-only" for="window-week-select">选择周次</label>
-    <select id="window-week-select" data-window-select>{% for week in plan.weeks %}<option value="{{ week.id }}">第 {{ week.number }} 周 · {{ week.start | date: '%m.%d' }}—{{ week.end | date: '%m.%d' }}</option>{% endfor %}</select>
+    <select id="window-week-select" data-window-select>
+      <option value="" disabled hidden>今天无学习安排</option>
+      {% for week in plan.weeks %}<option value="{{ week.id }}">第 {{ week.number }} 周 · {{ week.start | date: '%m.%d' }}{% if week.start != week.end %}—{{ week.end | date: '%m.%d' }}{% else %} 仅周一{% endif %}</option>{% endfor %}
+    </select>
     <button type="button" data-window-next aria-label="后一周">→</button>
     <button type="button" class="window-current" data-window-current>本周</button>
   </div>
@@ -55,7 +58,7 @@ sitemap: false
   <noscript><p>开启 JavaScript 后可以自动显示本周并保存勾选；也可以直接阅读下方计划。</p></noscript>
   <div class="career-weeks">
     {% for week in plan.weeks %}
-    <section class="career-week" id="{{ week.id }}" data-week="{{ week.id }}" data-week-title="{{ week.title | escape }}" data-start="{{ week.start }}" data-end="{{ week.end }}">
+    <section class="career-week" id="{{ week.id }}" data-week="{{ week.id }}" data-week-title="{{ week.title | escape }}" data-start="{{ week.start }}" data-end="{{ week.end }}"{% if week.pause %} data-pause="{{ week.pause }}"{% endif %}>
       <header class="window-week-heading"><span class="career-week-number">{{ week.number | prepend: '0' | slice: -2, 2 }}</span><h2>{{ week.title }}</h2><span data-week-count hidden></span></header>
       <ul class="career-task-list">
         {% for lane in plan.lanes %}<li data-lane="{{ lane.id }}"><input type="checkbox" id="{{ week.id }}-{{ lane.id }}" data-task="{{ week.id }}-{{ lane.id }}" disabled><label for="{{ week.id }}-{{ lane.id }}"><span class="career-task-kind">{{ lane.label }}</span><span>{{ week[lane.id] }}</span></label></li>{% endfor %}
@@ -63,11 +66,8 @@ sitemap: false
       <div class="window-week-extras">
       {% if week.days %}
       <details class="window-output career-workdays">
-        <summary>工作日安排</summary>
-        {% for entry in week.days %}
-        {% assign day_index = forloop.index0 %}
-        <p data-workday="{{ forloop.index }}"><strong>{{ plan.workdays[day_index] }}</strong><br>{{ entry | escape }}</p>
-        {% endfor %}
+        <summary>推荐日计划</summary>
+        {% include career-days.html days=week.days %}
       </details>
       {% endif %}
       <details class="window-output"><summary>本周交付{% if week.checkpoint %}与阶段检查{% endif %}</summary><p class="career-deliverable">{{ week.output }}</p>{% if week.checkpoint %}<p>{{ week.checkpoint }}</p>{% endif %}</details>

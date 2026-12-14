@@ -84,12 +84,33 @@ test('workweeks end on Friday and weekends keep the previous week available for 
   assert.deepEqual(scheduleForDate(weeks,'2027-03-05'),{index:14,status:'active'});
   assert.deepEqual(scheduleForDate(weeks,'2027-03-06'),{index:14,status:'finished'});
   assert.deepEqual(scheduleForDate([],'2026-11-27'),{index:-1,status:'upcoming'});
-  for (const { start, end } of weeks) {
+  for (const { start, end, pause } of weeks) {
     const monday = new Date(start);
-    const friday = new Date(end);
     assert.equal(monday.getUTCDay(),1);
+    if (pause) {
+      assert.equal(end, start);
+      continue;
+    }
+    const friday = new Date(end);
     assert.equal(friday.getUTCDay(),5);
     assert.equal((friday - monday) / 86400000,4);
+  }
+});
+
+test('the short week has just Monday, with no recommendations through Sunday', () => {
+  const { weeks } = require('../../_data/career.json');
+  assert.deepEqual(scheduleForDate(weeks, '2026-12-21'), {index:5, status:'active'});
+  for (let day = 22; day <= 27; day++) {
+    assert.deepEqual(scheduleForDate(weeks, `2026-12-${day}`), {index:5, status:'paused'});
+  }
+  assert.deepEqual(scheduleForDate(weeks, '2026-12-28'), {index:6, status:'active'});
+  assert.equal(weeks[5].days.length, 1);
+  for (const week of weeks.filter(week => week.days)) {
+    const expected = [];
+    for (let date = Date.parse(week.start); date <= Date.parse(week.end); date += 86400000) {
+      expected.push(new Date(date).toISOString().slice(0, 10));
+    }
+    assert.deepEqual(week.days.map(day => day.date), expected);
   }
 });
 

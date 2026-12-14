@@ -66,8 +66,8 @@ search_content: 生涯规划 职业规划 具身智能 机器人软件 机器人
 
     <div class="career-weeks">
       {% for week in plan.weeks %}
-      <details class="career-week" id="{{ week.id }}" data-week="{{ week.id }}" data-week-title="{{ week.title }}" data-start="{{ week.start }}" data-end="{{ week.end }}" {% if forloop.first %}open{% endif %}>
-        <summary><span class="career-week-number">{{ week.number | prepend: '0' | slice: -2, 2 }}</span><span class="career-week-heading"><span class="career-week-meta">{{ week.start | date: '%m.%d' }} — {{ week.end | date: '%m.%d' }} · {{ week.phase }}</span><strong>{{ week.title }}</strong></span><span class="career-week-count" data-week-count hidden>0 / {{ tasks_per_week }}</span><span class="career-chevron" aria-hidden="true">⌄</span></summary>
+      <details class="career-week" id="{{ week.id }}" data-week="{{ week.id }}" data-week-title="{{ week.title }}" data-start="{{ week.start }}" data-end="{{ week.end }}"{% if week.pause %} data-pause="{{ week.pause }}"{% endif %} {% if forloop.first %}open{% endif %}>
+        <summary><span class="career-week-number">{{ week.number | prepend: '0' | slice: -2, 2 }}</span><span class="career-week-heading"><span class="career-week-meta">{{ week.start | date: '%m.%d' }}{% if week.start != week.end %} — {{ week.end | date: '%m.%d' }}{% else %} 仅周一{% endif %} · {{ week.phase }}</span><strong>{{ week.title }}</strong></span><span class="career-week-count" data-week-count hidden>0 / {{ tasks_per_week }}</span><span class="career-chevron" aria-hidden="true">⌄</span></summary>
         <div class="career-week-body">
           <ul class="career-task-list">
             {% for lane in plan.lanes %}
@@ -77,13 +77,8 @@ search_content: 生涯规划 职业规划 具身智能 机器人软件 机器人
           <p class="career-deliverable"><strong>本周交付</strong>{{ week.output }}</p>
           {% if week.days %}
           <div class="career-week-resources career-workdays">
-            <h3>工作日安排 · 技术与求职</h3>
-            <dl class="career-acceptance">
-              {% for entry in week.days %}
-                {% assign day_index = forloop.index0 %}
-                <dt>{{ plan.workdays[day_index] }}</dt><dd>{{ entry | escape }}</dd>
-              {% endfor %}
-            </dl>
+            <h3>推荐日计划 · 每天 5 小时，另有 1 小时选做</h3>
+            {% include career-days.html days=week.days %}
           </div>
           {% endif %}
           {% if week.source_ids.size > 0 or week.review_sources.size > 0 %}
