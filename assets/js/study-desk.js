@@ -36,8 +36,9 @@
   let rangeStart;
   let recap;
   let lastDate;
-  let data = { tasks: [], logs: [], sessions: [] };
+  let data = { tasks: [], logs: [], sessions: [], notes: [] };
   let papers = [];
+  const notes = window.studyNotes.connect(refresh);
   const renderFocus = window.studyFocus.connect(refresh);
 
   function element(tag, text) {
@@ -96,6 +97,8 @@
     const completed = weekTasks.filter(box => box.checked);
     const finished = papers.filter(paper => duringWeek(paper.finished)).sort((a, b) => a.finished.localeCompare(b.finished));
     const logs = data.logs.filter(log => duringWeek(log.date)).sort((a, b) => a.date.localeCompare(b.date));
+    const entries = data.notes.filter(note => duringWeek(note.date))
+      .sort((a, b) => a.date.localeCompare(b.date) || Date.parse(a.created) - Date.parse(b.created));
     const extras = data.tasks.filter(task => !task.source && task.done && duringWeek(task.date));
     const pending = data.tasks.filter(task => duringWeek(task.date) && !isDone(task)).sort((a, b) => a.date.localeCompare(b.date));
     const sessions = data.sessions.filter(item => duringWeek(item.date)).sort((a, b) => a.date.localeCompare(b.date));
@@ -111,6 +114,7 @@
       ['已完成周任务', completed.map(box => box.labels[0].lastElementChild.textContent)],
       ['已完成临时任务', extras.map(task => task.date.slice(5) + ' · ' + task.text)],
       ['尚未完成的每日任务', pending.map(task => task.date.slice(5) + ' · ' + task.text)],
+      ['每日随记', entries.map(note => note.date.slice(5) + ' · ' + window.studyNotes.describe(note) + '\n' + note.text)],
       ['读完的文献', finished.map(paper => paper.title), finished, addPaper.href],
       ['科研日志', logs.map(log => log.date.slice(5) + ' · ' + log.title), logs, addLog.href],
       ['专注记录', sessions.map(item => item.date.slice(5) + ' · ' + (item.text || '自由专注') + ' · ' + window.studyFocus.duration(item.ms))]
@@ -131,9 +135,12 @@
           link.target = '_blank';
           link.rel = 'noopener';
           item.append(link);
-        } else item.textContent = text;
+        } else {
+          item.textContent = text;
+          if (text.includes('\n')) item.className = 'desk-multiline';
+        }
         list.append(item);
-        recap.push('- ' + text);
+        recap.push('- ' + text.replace(/\n/g, '\n  '));
       }
     }
     const review = week?.querySelector('[data-review]').value.trim();
@@ -205,6 +212,14 @@
   }
 
   editor.querySelector('[data-close-task]').addEventListener('click', () => editor.close());
+  editor.querySelector('[data-task-note]').addEventListener('click', () => {
+    if (editText.value !== editing.text || editDate.value !== editing.date || day.value !== editing.date) {
+      editMessage.textContent = '请先保存修改，再从任务所在日期记录。';
+      return;
+    }
+    editor.close();
+    notes.forTask(editing);
+  });
   editor.querySelectorAll('[data-set-day]').forEach(button => {
     button.addEventListener('click', () => { editDate.value = dayOffset(today, Number(button.dataset.setDay)); });
   });
@@ -326,6 +341,7 @@
       }
     }
     const scheduled = data.tasks.filter(task => task.date === date);
+    notes.render(date, data.notes, scheduled, workdayHint);
     renderFocus(data, data.tasks.filter(task => task.date === today && !isDone(task)), today);
     const done = scheduled.filter(isDone).length;
     const count = document.querySelector('[data-day-count]');

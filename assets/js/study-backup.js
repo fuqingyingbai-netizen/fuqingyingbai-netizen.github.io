@@ -62,6 +62,10 @@
       if (logIds.has(log.id)) continue;
       study.logs.push({ ...log, paperId: linked.get(log.paperId) || log.paperId });
     }
+    const noteIds = new Set(study.notes.map(item => item.id));
+    for (const note of bundle.study.notes) {
+      if (!noteIds.has(note.id)) study.notes.push(note);
+    }
     const sessionIds = new Set(study.sessions.map(item => item.id));
     for (const session of bundle.study.sessions) {
       if (!sessionIds.has(session.id) && session.id !== study.timer?.id) study.sessions.push(session);
@@ -109,7 +113,7 @@
       const study = store.validate(raw.study);
       const papers = library.parse(JSON.stringify(raw.library));
       const counts = study.tasks.length + ' 条每日任务、' + papers.length + ' 篇文献、' +
-        study.logs.length + ' 篇日志、' + study.sessions.length + ' 次专注';
+        study.notes.length + ' 条随记、' + study.logs.length + ' 篇日志、' + study.sessions.length + ' 次专注';
       if (!window.confirm('合并周计划和 ' + counts + '？会合并已完成项，重复记录和复盘优先保留本地版本。')) return;
       await store.locked(store.key, () => store.locked(library.key, () => merge({ plan, study, papers })));
       message.textContent = '备份已合并，重复记录已跳过。';

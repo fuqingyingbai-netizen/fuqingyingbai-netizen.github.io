@@ -36,7 +36,16 @@
           typeof log.updated === 'string' && Number.isFinite(Date.parse(log.updated)))) {
       throw new Error('无法识别任务或日志数据，请检查备份。');
     }
-    // Earlier v1 records predate focus tracking.
+    // Earlier v1 records predate daily notes and focus tracking.
+    if (data.notes === undefined) data.notes = [];
+    if (!Array.isArray(data.notes) || !data.notes.every(note =>
+      validId(note) && typeof note.text === 'string' && note.text.trim() && note.text.length <= 2000 &&
+      typeof note.context === 'string' && note.context.length <= 1100 &&
+      (note.minutes === null || (Number.isInteger(note.minutes) && note.minutes >= 1 && note.minutes <= 1440)) &&
+      typeof note.created === 'string' && Number.isFinite(Date.parse(note.created)) &&
+      typeof note.updated === 'string' && Number.isFinite(Date.parse(note.updated)))) {
+      throw new Error('无法识别随记，请检查备份。');
+    }
     if (data.sessions === undefined) data.sessions = [];
     if (!Array.isArray(data.sessions) || !data.sessions.every(item => validFocus(item) &&
           Number.isInteger(item.ms) && item.ms > 0 && item.ms <= 180 * 60000) ||
@@ -52,7 +61,7 @@
   function read() {
     try {
       const raw = localStorage.getItem(key);
-      return raw === null ? { version: 1, tasks: [], logs: [], sessions: [] } : validate(JSON.parse(raw));
+      return raw === null ? { version: 1, tasks: [], logs: [], sessions: [], notes: [] } : validate(JSON.parse(raw));
     } catch {
       throw new Error('读取失败，请检查当前浏览器的本地存储。');
     }
