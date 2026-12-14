@@ -61,6 +61,15 @@ sitemap: false
         {% for lane in plan.lanes %}<li data-lane="{{ lane.id }}"><input type="checkbox" id="{{ week.id }}-{{ lane.id }}" data-task="{{ week.id }}-{{ lane.id }}" disabled><label for="{{ week.id }}-{{ lane.id }}"><span class="career-task-kind">{{ lane.label }}</span><span>{{ week[lane.id] }}</span></label></li>{% endfor %}
       </ul>
       <div class="window-week-extras">
+      {% if week.days %}
+      <details class="window-output career-workdays">
+        <summary>工作日安排</summary>
+        {% for entry in week.days %}
+        {% assign day_index = forloop.index0 %}
+        <p data-workday="{{ forloop.index }}"><strong>{{ plan.workdays[day_index] }}</strong><br>{{ entry | escape }}</p>
+        {% endfor %}
+      </details>
+      {% endif %}
       <details class="window-output"><summary>本周交付{% if week.checkpoint %}与阶段检查{% endif %}</summary><p class="career-deliverable">{{ week.output }}</p>{% if week.checkpoint %}<p>{{ week.checkpoint }}</p>{% endif %}</details>
       <details class="career-week-review" data-review-box hidden><summary>写本周复盘</summary><label for="{{ week.id }}-review" class="sr-only">第 {{ week.number }} 周复盘</label><textarea id="{{ week.id }}-review" data-review="{{ week.id }}" rows="3" maxlength="2000" placeholder="完成了什么？证据、问题和下一步……"></textarea></details>
       </div>

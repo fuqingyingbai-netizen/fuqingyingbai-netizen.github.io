@@ -4,7 +4,7 @@ icon: fas fa-compass
 order: 4
 permalink: /career/
 toc: false
-description: 面向 2027 年 3 月实习投递的 15 周计划，包含 ROS 2 学习资料、Nav2 巡检项目和英语六级。
+description: 面向 2027 年 3 月机器人实习的 15 周计划，包含机械臂仿真评测、ROS 2 开发、工作日安排、面试准备与英语六级。
 search_content: 生涯规划 职业规划 具身智能 机器人软件 机器人学习 仿真 学习控制 ROS2 C++ 运动学 PyTorch 机器人实习 Nav2 巡检 rosbag2 TF 15周计划 每周复盘 英语六级 CET6 RAG经历
 ---
 
@@ -20,7 +20,7 @@ search_content: 生涯规划 职业规划 具身智能 机器人软件 机器人
 
   <nav class="notes-nav career-nav" aria-label="生涯规划章节">
     <a class="career-primary-link" href="#career-weeks" data-current-week-link>本周任务</a>
-    <a href="#career-project">巡检项目</a>
+    <a href="#career-project">项目与验收</a>
     <a href="#career-review">阶段目标</a>
     <a href="#career-english">六级备考</a>
     <a href="#career-direction">长期路线</a>
@@ -75,6 +75,17 @@ search_content: 生涯规划 职业规划 具身智能 机器人软件 机器人
             {% endfor %}
           </ul>
           <p class="career-deliverable"><strong>本周交付</strong>{{ week.output }}</p>
+          {% if week.days %}
+          <div class="career-week-resources career-workdays">
+            <h3>工作日安排 · 技术与求职</h3>
+            <dl class="career-acceptance">
+              {% for entry in week.days %}
+                {% assign day_index = forloop.index0 %}
+                <dt>{{ plan.workdays[day_index] }}</dt><dd>{{ entry | escape }}</dd>
+              {% endfor %}
+            </dl>
+          </div>
+          {% endif %}
           {% if week.source_ids.size > 0 or week.review_sources.size > 0 %}
           <div class="career-week-resources">
             <h3>本周资料</h3>
@@ -101,15 +112,15 @@ search_content: 生涯规划 职业规划 具身智能 机器人软件 机器人
   <section class="career-project-section" aria-labelledby="career-project">
     <h2 id="career-project">{{ plan.project.title }}</h2>
     <p>{{ plan.project.summary }}</p><p>{{ plan.project.scope }}</p>
-    <div class="career-project-flow" aria-label="巡检应用链路">
-      <span>YAML 巡检点</span><span>C++ 调度节点</span><span>Nav2 + Gazebo</span><span>反馈与记录</span>
+    <div class="career-project-flow" aria-label="项目练习顺序">
+      <span>关节状态监测</span><span>Python 轨迹评测</span><span>C++ 轨迹客户端</span><span>异常与复验</span>
     </div>
     <ol class="career-project-stages">
     {% for stage in plan.project.stages %}
       <li><a href="#{{ stage[2] }}" data-open-week="{{ stage[2] }}">{{ stage[0] }}</a><span>{{ stage[1] }}</span></li>
     {% endfor %}
     </ol>
-    <details class="career-project-details" open><summary>首版验收</summary>
+    <details class="career-project-details" open><summary>项目验收标准</summary>
       <dl class="career-acceptance">
       {% for check in plan.project.acceptance %}<dt>{{ check[0] }}</dt><dd>{{ check[1] }}</dd>{% endfor %}
       </dl>
@@ -123,10 +134,17 @@ search_content: 生涯规划 职业规划 具身智能 机器人软件 机器人
       <li><a href="{{ plan.resources.migration.url }}">{{ plan.resources.migration.title }}</a><span>{{ plan.resources.migration.note }}</span></li>
       </ul>
     </details>
+    <details class="career-project-details"><summary>选做 · Nav2 三点巡检资料</summary>
+      <ul class="career-project-resources">
+      {% for source_id in plan.project.nav_resources %}{% assign source = plan.resources[source_id] %}
+        <li><a href="{{ source.url | escape }}">{{ source.title | escape }}</a><span>{{ source.note | escape }}</span></li>
+      {% endfor %}
+      </ul>
+    </details>
   </section>
 
   <section class="career-review-section" aria-labelledby="career-review">
-    <h2 id="career-review">投递前的阶段目标</h2>
+    <h2 id="career-review">实习准备的阶段目标</h2>
     <div class="career-checkpoints">
       {% for point in plan.checkpoints %}
       {% assign checkpoint_week = plan.weeks[point.index] %}
@@ -139,7 +157,7 @@ search_content: 生涯规划 职业规划 具身智能 机器人软件 机器人
   <section aria-labelledby="career-direction">
     <h2 id="career-direction">方向先明确，选择留给实践</h2>
     <div class="career-principles">
-      <article><span class="career-kicker">当前主线</span><h3>机器人软件、仿真与学习控制</h3><p>结合导师当前课题，深入 ROS 2、C++、运动学、训练与评测，逐步独立负责一个模块。下一段实习重点寻找技术指导、明确研发职责和真实问题。</p></article>
+      <article><span class="career-kicker">当前主线</span><h3>机器人软件、系统集成与仿真开发</h3><p>用 Python 编写评测与调试工具，用 C++ 完成 ROS 2 接口开发。优先寻找能独立负责模块、参与联调并获得代码反馈的实习。</p></article>
       <article><span class="career-kicker">逐步深入</span><h3>机器人学习与操作策略</h3><p>先形成可解释、可复现的项目成果，再根据指导资源与实践反馈，选择控制、操作策略或感知中的一个方向持续投入。</p></article>
     </div>
     <ol class="career-roadmap">

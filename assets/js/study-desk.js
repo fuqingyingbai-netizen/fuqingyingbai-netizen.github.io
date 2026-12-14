@@ -9,6 +9,7 @@
   const sourceId = box => plan.dataset.planId + ':' + box.dataset.task;
   const boxes = new Map([...plan.querySelectorAll('[data-task]')].map(box => [sourceId(box), box]));
   const day = document.querySelector('[data-day]');
+  const workdayHint = document.querySelector('[data-workday-hint]');
   const dayList = document.querySelector('[data-day-list]');
   const choices = document.querySelector('[data-week-choices]');
   const picker = document.querySelector('[data-week-picker]');
@@ -313,6 +314,9 @@
     rangeStart = dayOffset(date, -((weekday + 6) % 7));
     const end = dayOffset(rangeStart, 6);
     const week = weeks.find(item => item.dataset.start === rangeStart);
+    const suggestion = week?.querySelector(`[data-workday="${weekday}"]`);
+    workdayHint.hidden = !suggestion;
+    if (suggestion) workdayHint.replaceChildren(...suggestion.cloneNode(true).childNodes);
     const scheduled = data.tasks.filter(task => task.date === date);
     renderFocus(data, data.tasks.filter(task => task.date === today && !isDone(task)), today);
     const done = scheduled.filter(isDone).length;
