@@ -164,8 +164,9 @@
 .desk-focus summary::-webkit-details-marker { display: none; }
 .desk-focus summary::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); margin: 0 2px; }
 .desk-focus[open] summary::after { transform: translateY(2px) rotate(225deg); }
-.desk-focus summary span { margin-left: auto; font-variant-numeric: tabular-nums; }
-.desk-focus.is-timing summary span { color: var(--accent); font-size: 1.2rem; font-weight: 650; }
+.desk-focus > summary [data-focus-label] { color: var(--accent); font-size: inherit; font-weight: 600; }
+.desk-focus summary [data-focus-state] { margin-left: auto; font-variant-numeric: tabular-nums; }
+.desk-focus.is-timing summary [data-focus-state] { color: var(--accent); font-size: 1.15rem; font-weight: 650; }
 .desk-focus select, .desk-focus input {
   width: 100%; padding: 6px 8px; color: var(--text); background: var(--bg);
   border: 1px solid var(--line); border-radius: 7px; font: inherit;
@@ -173,6 +174,22 @@
 .desk-focus select, .desk-focus small { display: block; margin-top: 8px; }
 .desk-focus small { color: var(--subtle); font-size: .75rem; }
 .desk-focus input { width: 4rem; }
+.desk-focus .focus-options { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; font-size: .875rem; }
+.focus-options > label { display: flex; align-items: center; gap: 6px; }
+.desk-focus input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.desk-focus select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.desk-focus [data-focus-active] { margin-top: 12px; }
+.desk-focus [data-focus-notify-hint] { color: var(--subtle); font-size: .8rem; }
+.focus-rest {
+  position: fixed; z-index: 12; inset-inline: 0; bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(calc(100% - 24px), 410px); margin-inline: auto; padding: 14px 16px;
+  max-height: 85vh; overflow: auto; background: var(--surface); color: var(--text);
+  border: 1px solid var(--accent); border-radius: 15px; box-shadow: 0 8px 30px #102e3438;
+}
+.focus-rest .desk-row { color: var(--accent); flex-wrap: wrap; font-size: 1.05rem; }
+.focus-rest b { font-variant-numeric: tabular-nums; }
+.focus-rest p { margin: 5px 0 10px; font-size: .9rem; }
+.plan-window:has(.focus-rest:not([hidden])) { padding-bottom: 13rem; }
 .desk-duration { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: .875rem; }
 .desk-duration button { min-height: 36px; padding: 5px 9px; }
 .desk-duration [aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--tint); }

@@ -17,6 +17,8 @@
     try {
       const study = store.read();
       delete study.timer;
+      delete study.rest;
+      delete study.focusPrefs;
       const bundle = {
         format, version: 1, plan: planBackup(planner.state()), study,
         library: { version: 1, papers: library.read() }

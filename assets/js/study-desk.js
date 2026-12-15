@@ -206,7 +206,8 @@
     editDate.value = task.date;
     editor.querySelector('[data-task-source]').hidden = !linked;
     removeTask.textContent = linked ? '移出当天安排' : '删除任务';
-    focusTask.hidden = !!data.timer || task.date !== today || isDone(task);
+    focusTask.hidden = !!data.timer?.taskId || task.date !== today || isDone(task);
+    focusTask.textContent = data.timer ? '关联本轮' : '专注这项';
     editor.showModal();
     (linked ? editDate : editText).focus();
   }
@@ -230,14 +231,15 @@
     }
     const focus = document.querySelector('[data-focus]');
     const target = focus.querySelector('select');
-    if (data.timer || ![...target.options].some(option => option.value === editing.id)) {
+    if (data.timer?.taskId || ![...target.options].some(option => option.value === editing.id)) {
       editMessage.textContent = '请先结束正在进行的专注，并确认任务仍在今天的待办里。';
       return;
     }
     editor.close();
     focus.open = true;
     target.value = editing.id;
-    focus.querySelector('[type="submit"]').focus();
+    if (data.timer) target.dispatchEvent(new Event('change'));
+    target.focus();
   });
   editForm.addEventListener('submit', async event => {
     event.preventDefault();

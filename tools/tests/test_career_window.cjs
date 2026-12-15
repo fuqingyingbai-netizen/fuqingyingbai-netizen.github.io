@@ -1,7 +1,64 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { parseStored, mergeEdit, scheduleForDate, shanghaiDate } = require('../../assets/js/career.js');
-const { elapsed, update, duration } = require('../../assets/js/study-focus.js');
+const { elapsed, update, duration, preferences, enter, start } = require('../../assets/js/study-focus.js');
+
+test('opening the desk starts a single 45 minute round and respects paused or manual sessions', () => {
+  const date = '2026-12-15', now = Date.parse(date + 'T09:00:00+08:00');
+  const data = { tasks: [], sessions: [] };
+  assert.deepEqual(preferences(data), { auto: true, work: 45, rest: 5, desktop: false });
+  enter(data, date, now, 'first');
+  const first = { ...data.timer };
+  assert.equal(first.duration, 45 * 60000);
+  assert.equal(first.automatic, true);
+  enter(data, date, now + 5000, 'second');
+  assert.deepEqual(data.timer, first);
+  update(data, first, 'toggle', now + 6000);
+  enter(data, date, now + 3600000, 'third');
+  assert.equal(data.timer.since, null);
+  assert.equal(data.timer.elapsed, 6000);
+  update(data, data.timer, 'end', now + 3600000);
+  assert.equal(data.rest, undefined);
+  start(data, date, now, 'manual', 25);
+  enter(data, date, now + 3000, 'fourth');
+  assert.equal(data.timer.id, 'manual');
+});
+
+test('one reminder per finished round, with no time accrued during the break or while unattended', () => {
+  const date = '2026-12-15', now = Date.parse(date + 'T09:00:00+08:00');
+  const data = { tasks: [], sessions: [], focusPrefs: {work: 30, rest: 7} };
+  enter(data, date, now, 'first');
+  const first = { ...data.timer };
+  const end = now + 30 * 60000;
+  update(data, first, 'finish', end + 1200);
+  update(data, first, 'finish', end + 1300);
+  assert.equal(data.sessions.length, 1);
+  assert.equal(data.sessions[0].ms, 30 * 60000);
+  assert.deepEqual(data.rest, {id: 'first', until: end + 7 * 60000});
+  enter(data, date, end + 30000, 'second');
+  assert.equal(data.timer, undefined);
+  enter(data, date, end + 5000000, 'third');
+  assert.equal(data.timer.id, 'third');
+  assert.equal(data.sessions.length, 1);
+  assert.equal(data.rest, undefined);
+  data.focusPrefs.auto = false;
+  update(data, data.timer, 'cancel', end + 5002000);
+  enter(data, date, end + 5004000, 'fourth');
+  assert.equal(data.timer, undefined);
+});
+
+test('quick reload preserves progress and closing the desk excludes the gap before the next session', () => {
+  const date = '2026-12-15', now = Date.parse(date + 'T09:00:00+08:00');
+  const data = { tasks: [], sessions: [] };
+  enter(data, date, now, 'first');
+  enter(data, date, now + 8000, 'unused', { id: 'first', since: now, at: now + 5000 });
+  assert.equal(elapsed(data.timer, now + 8000), 5000);
+  assert.equal(data.timer.id, 'first');
+  enter(data, date, now + 3600000, 'second', { id: 'first', since: data.timer.since, at: now + 15000 });
+  assert.equal(data.sessions[0].ms, 12000);
+  assert.equal(data.timer.id, 'second');
+  assert.equal(data.timer.elapsed, 0);
+});
 
 function focusData() {
   return { sessions: [], timer: {

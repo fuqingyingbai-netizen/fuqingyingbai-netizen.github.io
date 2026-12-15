@@ -18,6 +18,41 @@
     </div>
     <div class="desk-ring"><strong data-day-count aria-live="polite"></strong><span>已完成</span></div>
   </section>
+  <details class="desk-card desk-focus" data-focus>
+    <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 4V2m6 6 2-2m-8 8 3-4"/></svg><span data-focus-label>专注计时</span><span data-focus-state></span></summary>
+    <select data-focus-target aria-label="关联今天的任务"></select>
+    <form data-focus-form hidden>
+      <div class="desk-duration">
+        <button type="button" data-minutes="25">25 分</button>
+        <button type="button" data-minutes="45">45 分</button>
+        <label><input type="number" required min="1" max="180" name="minutes" value="45" aria-label="本次专注分钟数" inputmode="numeric"> 分钟</label>
+        <button type="submit" class="desk-primary">开始</button>
+      </div>
+    </form>
+    <div data-focus-active hidden>
+      <progress data-focus-progress aria-label="本次专注进度"></progress>
+      <div class="desk-duration">
+        <button type="button" class="desk-primary" data-focus-pause>暂停</button>
+        <button type="button" data-focus-end>结束并记录</button>
+        <button type="button" data-focus-cancel>放弃</button>
+      </div>
+    </div>
+    <form class="focus-options" data-focus-settings>
+      <label><input type="checkbox" name="auto" checked> 打开手帐自动计时</label>
+      <div class="desk-duration">
+        <label>专注 <input type="number" name="work" min="1" max="180" required value="45" inputmode="numeric"> 分</label>
+        <label>休息 <input type="number" name="rest" min="1" max="60" required value="5" inputmode="numeric"> 分</label>
+        <button type="submit">保存设置</button>
+      </div>
+    </form>
+    <div class="desk-duration">
+      <button type="button" data-focus-notify>开启桌面提醒</button>
+      <span data-focus-notify-hint></span>
+    </div>
+    <small>切换窗口会继续计时。休息不计入学习，下一轮手动开始。</small>
+    <p class="desk-message" role="status" data-focus-status></p>
+  </details>
+  <p class="desk-message" role="status" data-focus-message></p>
   <details class="desk-card desk-notes" data-notes>
     <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M17 3a2.12 2.12 0 0 1 3 3L11 15l-4 1 1-4Z"/></svg>随手记 <span data-note-count>记一笔</span></summary>
     <form data-note-form>
@@ -33,29 +68,6 @@
     <ul data-note-list aria-label="当天的随记"></ul>
   </details>
   <div class="desk-card" data-workday-hint hidden></div>
-  <details class="desk-card desk-focus" data-focus>
-    <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 4V2m6 6 2-2m-8 8 3-4"/></svg>专注计时 <span data-focus-state></span></summary>
-    <form data-focus-form>
-      <select aria-label="选择今天要专注的任务" name="target"></select>
-      <div class="desk-duration">
-        <button type="button" data-minutes="25">25 分</button>
-        <button type="button" data-minutes="45">45 分</button>
-        <label><input type="number" required min="1" max="180" name="minutes" value="25" aria-label="专注分钟数" inputmode="numeric"> 分钟</label>
-        <button type="submit" class="desk-primary">开始</button>
-      </div>
-    </form>
-    <div data-focus-active hidden>
-      <p data-focus-name></p>
-      <progress data-focus-progress aria-label="本次专注进度"></progress>
-      <div class="desk-duration">
-        <button type="button" class="desk-primary" data-focus-pause>暂停</button>
-        <button type="button" data-focus-end>结束并记录</button>
-        <button type="button" data-focus-cancel>放弃</button>
-      </div>
-    </div>
-    <small>按开始日统计，刷新后可继续。计时结束不会勾选任务。</small>
-  </details>
-  <p class="desk-message" role="status" data-focus-message></p>
   <form class="desk-add" data-add-task>
     <input name="task" required maxlength="240" autocomplete="off" placeholder="添加一件要做的事" aria-label="任务内容">
     <button type="submit" class="desk-primary">添加</button>

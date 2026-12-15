@@ -174,6 +174,10 @@ async function downloaded(download) {
     const desk = await context({ viewport: { width: 390, height: 760 } });
     const windowPage = await desk.newPage();
     await windowPage.goto(base + '/career/window/');
+    await windowPage.locator('[data-focus-label]').filter({hasText: '自动专注'}).waitFor();
+    const autoSession = await windowPage.evaluate(() => window.studyRecords.read().timer);
+    assert.equal(autoSession.duration, 45 * 60000);
+    assert.equal(autoSession.taskId, '');
     await windowPage.locator('[data-add-task] input').fill('临时测试记录');
     await windowPage.locator('[data-add-task] button').click();
     await windowPage.locator('[data-day-list] input').check();
@@ -201,12 +205,22 @@ async function downloaded(download) {
     await notes.locator('[type=submit]').click();
     await notes.locator('li').filter({ hasText: '实际用时与下一步' }).waitFor();
     assert.equal(await windowPage.locator('[data-day-count]').textContent(), '1 / 1');
-    await windowPage.locator('[data-focus] summary').click();
-    await windowPage.locator('[data-focus-form] button[type=submit]').click();
+    const expandFocus = async () => {
+      if (!await windowPage.locator('[data-focus]').evaluate(el => el.open)) {
+        await windowPage.locator('[data-focus] summary').click();
+      }
+    };
+    await expandFocus();
+    assert.equal(await windowPage.evaluate(() => window.studyRecords.read().timer.id), autoSession.id);
+    await windowPage.locator('[data-focus-settings] input[name=rest]').fill('7');
+    await windowPage.locator('[data-focus-settings] button[type=submit]').click();
+    await windowPage.waitForFunction(() => window.studyRecords.read().focusPrefs?.rest === 7);
     await windowPage.locator('[data-focus-pause]').click();
     await windowPage.locator('[data-focus-pause]').filter({hasText: '继续'}).waitFor();
     await windowPage.reload();
+    await expandFocus();
     await windowPage.locator('[data-focus-pause]').filter({hasText: '继续'}).waitFor();
+    assert.equal(await windowPage.evaluate(() => window.studyRecords.read().timer.id), autoSession.id);
     const legacy = {
       id: 'legacy', title: '文献兼容性测试', citation: '', tags: '', source: '', position: '',
       summary: '已有总结', thoughts: '', next: '历史内容', status: 'reading', finished: '', updated: '2026-11-29T00:00:00Z'
@@ -274,6 +288,23 @@ async function downloaded(download) {
     assert(await windowPage.locator('[data-focus-pause]').isVisible());
     await windowPage.locator('[data-compact-link]').click();
     await windowPage.locator('[data-window-views]').waitFor();
+    // Bring this isolated round to its deadline without waiting 45 real minutes.
+    await windowPage.evaluate(async () => {
+      await window.studyRecords.edit(data => {
+        data.timer.since = Date.now() - data.timer.duration;
+      });
+      window.dispatchEvent(new StorageEvent('storage', { key: window.studyRecords.key }));
+    });
+    await windowPage.locator('[data-focus-rest]').waitFor();
+    const finished = await windowPage.evaluate(() => window.studyRecords.read());
+    assert.equal(finished.sessions.filter(s => s.id === autoSession.id).length, 1);
+    assert.equal(finished.timer, undefined);
+    assert.equal(finished.rest.id, autoSession.id);
+    await windowPage.reload();
+    await windowPage.locator('[data-focus-rest]').waitFor();
+    await windowPage.locator('[data-rest-next]').click();
+    await windowPage.waitForFunction(() => !!window.studyRecords.read().timer);
+    assert.notEqual(await windowPage.evaluate(() => window.studyRecords.read().timer.id), autoSession.id);
     await desk.close();
 
     const blocked = await context();
